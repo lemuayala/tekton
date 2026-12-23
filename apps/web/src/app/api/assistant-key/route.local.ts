@@ -1,6 +1,7 @@
 import { checkKey } from '@tekton/assistant'
 import { z } from 'zod'
-import { chatError, claudeUrl, keys, onlyLocal } from '@/server/assistant'
+import { chatError, claudeUrl, keys } from '@/server/assistant'
+import { onlyLocal } from '@/server/only-local'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'

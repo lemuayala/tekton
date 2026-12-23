@@ -7,7 +7,7 @@ import {
   type SaveStatus,
   type SceneGraph,
 } from '@pascal-app/editor'
-import { type ReactNode, useCallback, useEffect, useRef } from 'react'
+import { type ReactNode, useCallback, useEffect, useMemo, useRef } from 'react'
 import { ChatProvider } from './chat/use-chat'
 import { EDITOR_LOCALE } from './i18n/register'
 import { onPanelOpened, openPanel, type PanelId } from './panels'
@@ -18,6 +18,8 @@ export type { SaveStatus, SceneGraph }
 
 export interface PascalEditorProps {
   projectId: string
+  projectName: string
+  assistant: boolean
   /** Devuelve la escena guardada (o null si es nueva). */
   load: () => Promise<SceneGraph | null>
   /** Guarda la escena. `keepalive` llega en el guardado al cerrar la pestaña. */
@@ -40,6 +42,8 @@ const fingerprint = () => JSON.stringify(getSavedSceneDocument().nodes)
  */
 export function PascalEditor({
   projectId,
+  projectName,
+  assistant,
   load,
   save,
   subscribe,
@@ -74,10 +78,15 @@ export function PascalEditor({
   }, [panel])
   useEffect(() => (onPanelChange ? onPanelOpened(onPanelChange) : undefined), [onPanelChange])
 
+  const project = useMemo(
+    () => ({ id: projectId, name: projectName, assistant }),
+    [projectId, projectName, assistant],
+  )
+
   return (
     <div className="dark h-full w-full">
-      <ProjectProvider value={projectId}>
-        <ChatProvider projectId={projectId}>
+      <ProjectProvider value={project}>
+        <ChatProvider projectId={projectId} enabled={assistant}>
           <Editor
             locale={EDITOR_LOCALE}
             layoutVersion="v2"

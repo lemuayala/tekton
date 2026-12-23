@@ -1,5 +1,6 @@
 import { ChatRequest, type ChatTranscript } from '@tekton/domain'
-import { chatError, conversations, isBusy, keys, onlyLocal, streamTurn } from '@/server/assistant'
+import { chatError, conversations, isBusy, keys, streamTurn } from '@/server/assistant'
+import { onlyLocal } from '@/server/only-local'
 import { sceneStore } from '@/server/scene-store'
 
 export const runtime = 'nodejs'

@@ -1,3 +1,4 @@
+import { ProjectGraph, ProjectName } from '@tekton/domain'
 import {
   defaultSceneGraph,
   type SceneMeta,
@@ -12,14 +13,9 @@ import { z } from 'zod'
  * Casos de uso de escenas, sin HTTP: las rutas de la API solo traducen. Así se prueban sin levantar Next.
  */
 
-export const CreateSceneInput = z.object({ name: z.string().trim().min(1).max(120) })
+export const CreateSceneInput = z.object({ name: ProjectName, graph: ProjectGraph.optional() })
 
-export const SaveSceneInput = z.object({
-  name: z.string().trim().min(1).max(120),
-  graph: z
-    .object({ nodes: z.record(z.string(), z.unknown()), rootNodeIds: z.array(z.string()) })
-    .passthrough(),
-})
+export const SaveSceneInput = z.object({ name: ProjectName, graph: ProjectGraph })
 
 export type SaveResult =
   | { ok: true; meta: SceneMeta }
@@ -30,7 +26,11 @@ export function createSceneService(store: SceneStore) {
     list: () => store.list(),
 
     create: (input: z.infer<typeof CreateSceneInput>) =>
-      store.save({ name: input.name, graph: defaultSceneGraph(), saveMode: 'checkpoint' }),
+      store.save({
+        name: input.name,
+        graph: (input.graph as never) ?? defaultSceneGraph(),
+        saveMode: 'checkpoint',
+      }),
 
     load: (id: string) => store.load(id),
 

@@ -1,3 +1,4 @@
+import { onlyLocal } from '@/server/only-local'
 import { sceneStore } from '@/server/scene-store'
 
 export const runtime = 'nodejs'
@@ -7,6 +8,8 @@ const KEEP_ALIVE_MS = 25_000
 
 /** Avisa al editor abierto (Server-Sent Events) cada vez que la IA guarda una versión nueva de la escena. */
 export async function GET(request: Request, ctx: RouteContext<'/api/scenes/[id]/events'>) {
+  const refused = onlyLocal(request)
+  if (refused) return refused
   const { id } = await ctx.params
   const store = sceneStore()
   const scene = await store.load(id)

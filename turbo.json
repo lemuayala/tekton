@@ -6,6 +6,10 @@
       "dependsOn": ["^build"],
       "outputs": [".next/**", "!.next/cache/**", "dist/**"]
     },
+    "build:web": {
+      "dependsOn": ["build"],
+      "outputs": [".next-web/**", "!.next-web/cache/**"]
+    },
     "check-types": {
       "dependsOn": ["^check-types"]
     },
@@ -18,7 +22,7 @@
       "persistent": true
     },
     "e2e": {
-      "dependsOn": ["@tekton/web#build"],
+      "dependsOn": ["@tekton/web#build", "@tekton/web#build:web"],
       "cache": false,
       "passThroughEnv": ["CI", "TEKTON_DATA_DIR", "PLAYWRIGHT_*"]
     }

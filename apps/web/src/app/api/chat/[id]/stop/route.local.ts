@@ -1,4 +1,5 @@
-import { onlyLocal, stopTurn } from '@/server/assistant'
+import { stopTurn } from '@/server/assistant'
+import { onlyLocal } from '@/server/only-local'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
