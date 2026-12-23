@@ -13,7 +13,10 @@ const nextConfig: NextConfig = {
     '@pascal-app/editor',
     '@pascal-app/nodes',
     '@tekton/domain',
+    '@tekton/mcp',
     '@tekton/pascal-host',
+    '@tekton/scene',
+    '@tekton/storage',
     '@tekton/ui',
   ],
   // El almacén SQLite corre solo en el servidor, con node:sqlite.
