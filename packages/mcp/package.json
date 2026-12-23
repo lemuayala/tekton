@@ -15,6 +15,7 @@
     "@modelcontextprotocol/server": "2.6.0",
     "@pascal-app/core": "1.1.6",
     "@pascal-app/mcp": "1.1.6",
+    "@tekton/domain": "workspace:*",
     "@tekton/scene": "workspace:*",
     "@tekton/storage": "workspace:*",
     "zod": "4.6.7"

@@ -1,8 +1,22 @@
 import type { McpServer } from '@modelcontextprotocol/server'
 import type { SceneOperations } from '@pascal-app/mcp/operations'
 import { persistencePayload, publishLiveSceneSnapshot } from '@pascal-app/mcp/tools/live-sync'
-import { findSite, LotChange, lotPatch, readLot, type SceneNodes, sunReport } from '@tekton/scene'
+import { GeoPoint, sunPosition } from '@tekton/domain'
+import {
+  findSite,
+  LotChange,
+  lotPatch,
+  type NodeChanges,
+  Pool,
+  poolChanges,
+  readLot,
+  type SceneNodes,
+  Surroundings,
+  sunReport,
+  surroundingsChanges,
+} from '@tekton/scene'
 import { z } from 'zod'
+import { SURVEY_GUIDE } from './guide'
 
 const answer = (payload: object) => ({ content: [{ type: 'text' as const, text: JSON.stringify(payload) }] })
 
@@ -33,6 +47,103 @@ function lotSummary(nodes: SceneNodes) {
 /** Herramientas propias de Tekton. Las de construir son las de Pascal y no se repiten acá. */
 export function registerLotTools(server: McpServer, operations: SceneOperations): void {
   const nodes = () => operations.getNodes() as unknown as SceneNodes
+  const edits = {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: false,
+  }
+
+  async function apply(source: string, { remove, create }: NodeChanges) {
+    operations.applyPatch([
+      ...remove.map((id) => ({ op: 'delete', id })),
+      ...create.map((node) => ({ op: 'create', node, parentId: node.parentId })),
+    ] as never)
+    return persistencePayload(await publishLiveSceneSnapshot(operations, source))
+  }
+
+  server.registerTool(
+    'get_guide',
+    {
+      title: 'Guía para relevar un lote',
+      description:
+        'Leela antes de dibujar desde fotos, un croquis o un mapa: cómo orientar el lote, medir en fotos, en qué orden construir y qué preguntar.',
+      inputSchema: z.object({}),
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async () => ({ content: [{ type: 'text' as const, text: SURVEY_GUIDE }] }),
+  )
+
+  server.registerPrompt(
+    'relevar_lote',
+    {
+      title: 'Dibujar mi lote desde fotos',
+      description: 'Guía a la IA para pasar tus fotos, croquis y medidas a la maqueta.',
+    },
+    async () => ({
+      messages: [{ role: 'user' as const, content: { type: 'text' as const, text: SURVEY_GUIDE } }],
+    }),
+  )
+
+  server.registerTool(
+    'sun_position',
+    {
+      title: 'Dónde estaba el sol',
+      description:
+        'Rumbo y altura del sol en una fecha y hora. Sirve para deducir la orientación del lote con las sombras de una foto. Usa la ubicación del lote o la que mandes.',
+      inputSchema: z.object({
+        dateTime: z.iso
+          .datetime({ offset: true })
+          .describe('Fecha y hora con huso. Argentina es -03:00: "2025-09-21T12:23:00-03:00".'),
+        location: GeoPoint.optional(),
+      }),
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async ({ dateTime, location }) => {
+      const site = findSite(nodes())
+      const place = location ?? (site ? readLot(site).location : null)
+      if (!place) return failure('no_location', 'Falta la ubicación: mandala acá o cargala con set_lot.')
+      const { azimuthDeg, elevationDeg } = sunPosition(new Date(dateTime), place)
+      return answer({
+        azimuthDeg: round(azimuthDeg),
+        elevationDeg: round(elevationDeg),
+        aboveHorizon: elevationDeg > 0,
+      })
+    },
+  )
+
+  server.registerTool(
+    'set_surroundings',
+    {
+      title: 'Dibujar los terrenos vecinos',
+      description:
+        'Desnivel y muro de contención o medianero de cada lado, vistos desde la calle. Reemplaza lo que esta herramienta dibujó antes en ese lado; null lo saca. Los muros cuentan como sombra en analyze_sun. Cargá antes las medidas con set_lot.',
+      inputSchema: Surroundings,
+      annotations: { ...edits, idempotentHint: true },
+    },
+    async (input) => {
+      const changes = surroundingsChanges(nodes(), input)
+      if (!changes) return noSite()
+      const saved = await apply('set_surroundings', changes)
+      return answer({ nodes: changes.create.map(({ id, type, name }) => ({ id, type, name })), ...saved })
+    },
+  )
+
+  server.registerTool(
+    'add_pool',
+    {
+      title: 'Agregar una pileta',
+      description: 'Pileta enterrada rectangular. Responde si entra en el lote (insideLot).',
+      inputSchema: Pool,
+      annotations: edits,
+    },
+    async (input) => {
+      const pool = poolChanges(nodes(), input)
+      if (!pool) return noSite()
+      const saved = await apply('add_pool', pool)
+      return answer({ id: pool.id, insideLot: pool.insideLot, ...saved })
+    },
+  )
 
   server.registerTool(
     'get_lot',

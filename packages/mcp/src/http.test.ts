@@ -73,7 +73,16 @@ describe('MCP de Tekton por HTTP', () => {
     const ai = client(handle)
     expect((await ai.connect()).instructions).toContain('Tekton')
     expect(await ai.tools()).toEqual(
-      expect.arrayContaining(['load_scene', 'create_room', 'get_lot', 'set_lot', 'analyze_sun']),
+      expect.arrayContaining([
+        'load_scene',
+        'create_room',
+        'get_lot',
+        'set_lot',
+        'analyze_sun',
+        'get_guide',
+        'set_surroundings',
+        'add_pool',
+      ]),
     )
   })
 
@@ -111,6 +120,48 @@ describe('MCP de Tekton por HTTP', () => {
     const types = Object.values(stored?.graph.nodes ?? {}).map((n) => (n as { type: string }).type)
     expect(types.filter((t) => t === 'wall')).toHaveLength(4)
     expect(versions.at(-1)).toBe(stored?.version)
+  })
+
+  it('releva un lote con pendiente: guía, sol de una foto, vecinos y pileta', async () => {
+    const ai = client(handle)
+    await ai.connect()
+    const { data: project } = await ai.call('create_project', { name: 'En pendiente' })
+    const photo = { dateTime: '2025-09-21T12:23:00-03:00' }
+    expect((await ai.call('sun_position', photo)).data.code).toBe('no_location')
+    await ai.call('set_lot', { location: { lat: -24.2, lng: -65.3 }, frontageM: 15, depthM: 20 })
+    const sun = (await ai.call('sun_position', photo)).data
+    expect(sun.azimuthDeg).toBeCloseTo(28.6, 0)
+    expect(sun.elevationDeg).toBeCloseTo(62.4, 0)
+
+    const sides = { right: { levelM: 2.5 }, left: { levelM: -2.5, wallHeightM: 0.3 } }
+    expect((await ai.call('set_surroundings', sides)).data.nodes).toHaveLength(4)
+    expect((await ai.call('set_surroundings', sides)).isError).toBe(false)
+    // Pegado al vecino más alto: la losa apoya en los muros de la casa, no en el muro del vecino.
+    await ai.call('create_room', {
+      name: 'Salón',
+      wallHeight: 2.7,
+      polygon: [
+        [-7.4, -8],
+        [2, -8],
+        [2, 1],
+        [-7.4, 1],
+      ],
+    })
+    await ai.call('create_roof', {
+      roofType: 'flat',
+      width: 9.6,
+      depth: 10,
+      center: [-2.7, -3.5],
+      overhang: 0,
+    })
+    const built = Object.values((await store.load(project.id))?.graph.nodes ?? {}) as { type: string }[]
+    expect(built.find((n) => n.type === 'roof')).toMatchObject({
+      position: [expect.any(Number), expect.closeTo(0.25), expect.any(Number)],
+    })
+    expect((await ai.call('add_pool', { center: [-3, 5], size: [3, 6] })).data.insideLot).toBe(true)
+    const graph = (await store.load(project.id))?.graph
+    const ids = Object.keys(graph?.nodes ?? {}).filter((id) => id.includes('tekton'))
+    expect(ids).toHaveLength(5)
   })
 
   it('si la persona editó en el medio, la IA sigue sobre esa versión sin pisarla', async () => {
