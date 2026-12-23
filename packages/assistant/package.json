@@ -1,0 +1,28 @@
+{
+  "name": "@tekton/assistant",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./testing/fake-claude.ts"
+  },
+  "scripts": {
+    "check-types": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
+    "@modelcontextprotocol/client": "2.6.0",
+    "@tekton/domain": "workspace:*",
+    "@tekton/mcp": "workspace:*",
+    "@tekton/storage": "workspace:*"
+  },
+  "devDependencies": {
+    "@tekton/config": "workspace:*",
+    "@types/node": "22.20.8",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}
