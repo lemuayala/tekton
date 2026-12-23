@@ -1,12 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
-
-async function createProject(page: Page, name: string): Promise<string> {
-  await page.goto('/')
-  await page.getByLabel('Nombre del proyecto').fill(name)
-  await page.getByRole('button', { name: 'Empezar un proyecto' }).click()
-  await page.waitForURL(/\/proyecto\/[^/]+$/)
-  return page.url().split('/').at(-1) ?? ''
-}
+import { createProject } from './project'
 
 async function countWalls(page: Page, id: string): Promise<number> {
   const res = await page.request.get(`/api/scenes/${id}`)
@@ -51,9 +44,8 @@ test('dibujo un ambiente, se guarda solo y sigue ahí al recargar', async ({ pag
 
   const id = await createProject(page, 'Casa e2e')
   await expect(page.locator('canvas').first()).toBeVisible()
-  // El editor abre en Construir; si no fuera así, el botón del menú lo abre (y si está abierto, lo cierra).
+  await page.getByRole('link', { name: 'Diseñar' }).click()
   const rectangle = page.getByRole('button', { name: 'Rectángulo' })
-  if (!(await rectangle.isVisible())) await page.getByRole('button', { name: 'Construir' }).click()
   expect(await countWalls(page, id)).toBe(0)
 
   await expect(page.getByText('Ambientes', { exact: true })).toBeVisible() // español argentino, no el de Pascal

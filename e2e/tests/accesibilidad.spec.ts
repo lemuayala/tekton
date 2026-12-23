@@ -5,9 +5,13 @@ test('las pantallas propias no tienen fallas graves de accesibilidad', async ({ 
   const res = await page.request.post('/api/scenes', { data: { name: 'Accesible' } })
   const { id } = (await res.json()) as { id: string }
 
-  for (const path of ['/', `/proyecto/${id}/lote`, `/proyecto/${id}/sol`, `/proyecto/${id}/llevar`]) {
+  for (const path of ['/', ...['lote', 'sol', 'llevar'].map((step) => `/proyecto/${id}?paso=${step}`)]) {
     await page.goto(path)
-    const { violations } = await new AxeBuilder({ page }).analyze()
+    if (path !== '/') await expect(page.getByTestId('tekton-panel')).toBeVisible()
+    // El resto de la pantalla es el editor de Pascal: acá se cuida lo que escribimos nosotros.
+    const axe = new AxeBuilder({ page })
+    if (path !== '/') axe.include('header').include('[data-testid="tekton-panel"]')
+    const { violations } = await axe.analyze()
     const serious = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
     expect(serious.map((v) => `${path}: ${v.id} → ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([])
   }
