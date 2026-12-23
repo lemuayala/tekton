@@ -6,13 +6,15 @@
 
 pnpm + Turborepo, con dependencias en un solo sentido:
 
-| Paquete                | Qué es                                       | Puede importar                    |
-| ---------------------- | -------------------------------------------- | --------------------------------- |
-| `packages/domain`      | Reglas puras: lote, orientación, fases       | solo zod                          |
-| `packages/storage`     | Puerto `SceneStore` y adaptador SQLite       | el contrato de `@pascal-app/mcp`  |
-| `packages/ui`          | Tokens y componentes sobre Glass UI          | React, Glass UI. No conoce Pascal |
-| `packages/pascal-host` | Arranque, panel, español e íconos del editor | `@pascal-app/*`                   |
-| `apps/web`             | Une todo: rutas, API y pantallas             | todos                             |
+| Paquete                | Qué es                                      | Puede importar                     |
+| ---------------------- | ------------------------------------------- | ---------------------------------- |
+| `packages/domain`      | Reglas puras: lote, orientación, sol, fases | solo zod                           |
+| `packages/scene`       | Lee y cambia el lote en la escena; sol      | domain, zod                        |
+| `packages/storage`     | Puerto `SceneStore`, SQLite y avisos        | el contrato de `@pascal-app/mcp`   |
+| `packages/mcp`         | Servidor MCP: Pascal + herramientas propias | scene, storage, `@pascal-app/mcp`  |
+| `packages/ui`          | Tokens y componentes sobre Glass UI         | React, Glass UI. No conoce Pascal  |
+| `packages/pascal-host` | Arranque, paneles, español e íconos         | domain, scene, ui, `@pascal-app/*` |
+| `apps/web`             | Une todo: rutas, API y pantallas            | todos                              |
 
 Biome impide que `domain` importe React, Three o Pascal.
 

@@ -10,15 +10,16 @@ Proyecto personal, sin fines de lucro y de código abierto (MIT). El motor 3D es
 
 ## Estado
 
-| Hito | Qué trae                                                 |         |
-| ---- | -------------------------------------------------------- | ------- |
-| M0   | Cimientos: editor 3D en español, guardado local, pruebas | listo   |
-| M1   | Mi lote: ubicación, medidas, norte, terreno              | próximo |
-| M2   | Lo construido y las fases de obra                        |         |
-| M3   | Sol: fecha y horas de sol por ambiente                   |         |
-| M4   | Diseñar con Claude                                       |         |
-| M5   | Tarjetas para aprender                                   |         |
-| M6   | Llevar al arquitecto: PDF, GLB, JSON                     |         |
+| Qué                                                                       |         |
+| ------------------------------------------------------------------------- | ------- |
+| Editor 3D en español, con guardado en tu computadora                      | listo   |
+| Mi lote: ubicación, medidas, orientación, retiros y desnivel              | listo   |
+| Sol: horas por lado y por zona del lote, en invierno y verano             | listo   |
+| [Diseñar con una IA](docs/conectar-ia.md): construye en el editor abierto | listo   |
+| Llevar al arquitecto: PDF, IFC y GLB                                      | listo   |
+| Lo construido y las fases: existente, a demoler, nuevo                    | próximo |
+| Horas de sol por ambiente                                                 |         |
+| Tarjetas para aprender                                                    |         |
 
 ## Correrlo
 
