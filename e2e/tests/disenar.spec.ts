@@ -13,7 +13,7 @@ async function countWalls(page: Page, id: string): Promise<number> {
  */
 async function scenePoint(page: Page, fx: number, fy: number): Promise<[number, number]> {
   const canvas = page.locator('canvas').first()
-  await expect.poll(async () => (await canvas.boundingBox())?.width ?? 0).toBeGreaterThan(600)
+  await expect.poll(async () => (await canvas.boundingBox())?.width ?? 0).toBeGreaterThan(400)
   const box = await canvas.boundingBox()
   if (!box) throw new Error('El lienzo 3D no tiene tamaño')
   return [box.x + box.width * fx, box.y + box.height * fy]
@@ -56,7 +56,7 @@ test('dibujo un ambiente, se guarda solo y sigue ahí al recargar', async ({ pag
 
   for (const [fx, fy] of [
     [0.4, 0.5],
-    [0.65, 0.65],
+    [0.2, 0.65], // a la izquierda: a la derecha está la ayuda de la herramienta
   ] as const) {
     const [x, y] = await scenePoint(page, fx, fy)
     await hoverScene(page, x, y)

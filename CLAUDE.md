@@ -33,3 +33,5 @@ rioplatense. Modo oscuro primero.
   acentos van en un archivo: por argumento llegan rotos.
 - `applySceneGraphToEditor` dispara el autoguardado: `PascalEditor` lo saltea si la escena es la misma que llegó de afuera.
 - Pascal exporta IFC aunque su README diga que solo importa.
+- El CI no tiene placa de video: a 1440×900 dibujaba 0,6 cuadros por segundo y Pascal no atendía el mouse. Más plazo no lo
+  arregla; menos píxeles y sin sombras sí (`lightScene` en `e2e/playwright.config.ts`).
