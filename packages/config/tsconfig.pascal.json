@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "./tsconfig.react.json",
+  "compilerOptions": {
+    // Pascal se publica como TypeScript fuente, así que el compilador revisa sus archivos con NUESTRAS opciones.
+    // Pascal compila con strict + noUncheckedIndexedAccess, pero sin exactOptionalPropertyTypes: los paquetes que
+    // importan Pascal usan este perfil. El dominio y el almacenamiento siguen con el perfil base, más estricto.
+    "exactOptionalPropertyTypes": false,
+    "noImplicitOverride": false
+  }
+}

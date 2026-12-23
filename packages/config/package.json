@@ -7,11 +7,13 @@
   "files": [
     "tsconfig.base.json",
     "tsconfig.react.json",
+    "tsconfig.pascal.json",
     "vitest.preset.ts"
   ],
   "exports": {
     "./tsconfig.base.json": "./tsconfig.base.json",
     "./tsconfig.react.json": "./tsconfig.react.json",
+    "./tsconfig.pascal.json": "./tsconfig.pascal.json",
     "./vitest.preset": "./vitest.preset.ts"
   },
   "devDependencies": {
