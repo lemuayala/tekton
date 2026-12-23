@@ -24,4 +24,5 @@ export {
 } from '@pascal-app/mcp/storage'
 export { defaultSceneGraph } from './default-scene'
 export { createLocalSceneStore, type LocalSceneStoreOptions, resolveDataDir } from './local-store'
+export { createIsolatedBridge } from './scene-bridge'
 export { type ObservableSceneStore, observeScenes, type SceneChange } from './scene-feed'

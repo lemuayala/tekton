@@ -1,7 +1,7 @@
 import type { McpServer } from '@modelcontextprotocol/server'
-import { createPascalMcpServer, SceneBridge } from '@pascal-app/mcp'
+import { createPascalMcpServer } from '@pascal-app/mcp'
 import { createSceneOperations, type SceneOperations } from '@pascal-app/mcp/operations'
-import type { SceneStore } from '@tekton/storage'
+import { createIsolatedBridge, type SceneStore } from '@tekton/storage'
 import { INSTRUCTIONS } from './instructions'
 import { registerLotTools } from './lot-tools'
 
@@ -13,9 +13,7 @@ const BINDS_A_PROJECT = new Set(['load_scene', 'create_project', 'list_scenes'])
  * Cada sesión de la IA tiene su propia instancia, con su copia de la escena en memoria.
  */
 export function createTektonMcpServer(store: SceneStore): McpServer {
-  const bridge = new SceneBridge()
-  bridge.loadDefault()
-  bridge.clearHistory()
+  const bridge = createIsolatedBridge()
   const operations = createSceneOperations({ bridge, store })
   const server = createPascalMcpServer({
     bridge,

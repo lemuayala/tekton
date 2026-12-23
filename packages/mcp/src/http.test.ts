@@ -1,7 +1,12 @@
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createLocalSceneStore, type ObservableSceneStore, observeScenes } from '@tekton/storage'
+import {
+  createLocalSceneStore,
+  defaultSceneGraph,
+  type ObservableSceneStore,
+  observeScenes,
+} from '@tekton/storage'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createMcpHttpHandler } from './index'
 
@@ -137,5 +142,33 @@ describe('MCP de Tekton por HTTP', () => {
     expect((await post({ origin: 'https://malo.example' })).status).toBe(403)
     expect((await post({ host: 'malo.example' })).status).toBe(403)
     expect((await post({ 'mcp-session-id': 'vieja' })).status).toBe(404)
+  })
+
+  it('cada conexión tiene su propia escena: dos proyectos a la vez no se mezclan', async () => {
+    const project = async (name: string) => {
+      const { id } = await store.save({ name, graph: defaultSceneGraph() })
+      const ai = client(handle)
+      await ai.connect()
+      await ai.call('load_scene', { id })
+      return { id, ai }
+    }
+    const a = await project('Casa A')
+    const b = await project('Casa B')
+    await a.ai.call('create_room', {
+      name: 'Living de A',
+      polygon: [
+        [0, 0],
+        [4, 0],
+        [4, 4],
+        [0, 4],
+      ],
+    })
+    await b.ai.call('set_lot', { frontageM: 9, depthM: 20 })
+
+    const text = async (id: string) => JSON.stringify((await store.load(id))?.graph)
+    expect(await text(a.id)).toContain('Living de A')
+    expect(await text(b.id)).not.toContain('Living de A')
+    expect((await a.ai.call('get_lot')).data.frontageM).toBe(30)
+    expect(JSON.stringify(defaultSceneGraph())).not.toContain('Living de A')
   })
 })

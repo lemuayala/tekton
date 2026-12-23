@@ -8,7 +8,6 @@ const nextConfig: NextConfig = {
   // Pascal publica sus paquetes como TypeScript fuente: Next los compila (igual que en apps/editor de Pascal).
   transpilePackages: [
     'three',
-    '@pascal-app/core',
     '@pascal-app/viewer',
     '@pascal-app/editor',
     '@pascal-app/nodes',
@@ -19,8 +18,8 @@ const nextConfig: NextConfig = {
     '@tekton/storage',
     '@tekton/ui',
   ],
-  // El almacén SQLite corre solo en el servidor, con node:sqlite.
-  serverExternalPackages: ['@pascal-app/mcp'],
+  // En el servidor los carga Node: el almacén usa node:sqlite, y el motor (core) tiene que ser la misma copia para los dos.
+  serverExternalPackages: ['@pascal-app/core', '@pascal-app/mcp'],
   turbopack: { root: path.resolve(appDir, '../..') },
   // Los íconos son SVG propios y la app corre local: no hace falta el optimizador de imágenes.
   images: { unoptimized: true },
