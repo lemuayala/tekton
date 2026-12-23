@@ -14,6 +14,7 @@ test('dibujo un ambiente, se guarda solo y sigue ahí al recargar', async ({ pag
   })
 
   const id = await createProject(page, 'Casa e2e')
+  await expect(page).toHaveTitle('Casa e2e · Tekton')
   await expect(page.locator('canvas').first()).toBeVisible()
   await page.getByRole('link', { name: 'Diseñar' }).click()
   expect(await countWalls(page, id)).toBe(0)

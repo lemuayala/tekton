@@ -20,6 +20,7 @@ test('la casa queda en el navegador y viaja en una copia', async ({ page }) => {
   const front = page.getByLabel(/^Frente/).first()
   const state = page.getByTestId('save-state')
   await expect(page.getByTestId('tekton-panel')).toBeVisible()
+  await expect(page).toHaveTitle('Casa web · Tekton')
   await front.fill('17')
   await front.press('Tab')
   await expect(state).toHaveAttribute('data-status', 'saved')
