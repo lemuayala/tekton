@@ -17,6 +17,8 @@ rioplatense. Modo oscuro primero.
 - Lo que cambia el lote o calcula el sol va en `packages/scene`: lo usan el panel y la herramienta MCP.
 - Lo que una IA conectada debe saber para relevar un lote va en `packages/mcp/src/guide.ts` (herramienta y prompt), sin datos
   de personas reales. El servidor de desarrollo no recarga `packages/mcp` ni `packages/scene` para el MCP: reiniciarlo.
+- El chat (`packages/assistant`, ADR 0005) solo puede usar las acciones de `tools.ts`: una herramienta nueva para el chat se
+  suma ahí con su texto. Nunca probar con una clave real: `testing/fake-claude.ts` imita la API.
 - Pascal apoya un muro sobre toda losa que toque, y estira 6 cm las losas hacia los muros: un terreno dibujado junto a un
   muro va a 8 cm (`WALL_GAP_M` en `surroundings.ts`), o el muro y los techos suben con él.
 - Versiones exactas, alineadas con las que usa Pascal (`three` 0.187.0, no 0.188). Dependencia nueva: justificarla.
@@ -36,6 +38,8 @@ rioplatense. Modo oscuro primero.
 - Para tocar una casa abierta sin navegador: `node scripts/mcp.mjs` (`docs/conectar-ia.md`). En Git Bash, los datos con
   acentos van en un archivo: por argumento llegan rotos.
 - `applySceneGraphToEditor` dispara el autoguardado: `PascalEditor` lo saltea si la escena es la misma que llegó de afuera.
+- `useEffect(() => el.scrollIntoView())` rompe la página en Edge y Chrome nuevos: devuelve una promesa y React la toma como
+  función de limpieza. Usar llaves.
 - Pascal exporta IFC aunque su README diga que solo importa.
 - El CI no tiene placa de video: a 1440×900 dibujaba 0,6 cuadros por segundo y Pascal no atendía el mouse. Más plazo no lo
   arregla; menos píxeles y sin sombras sí (`lightScene` en `e2e/playwright.config.ts`).

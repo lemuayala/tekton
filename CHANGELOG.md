@@ -9,7 +9,8 @@
 - "Sol": horas de sol por lado y por zona libre en invierno, equinoccio y verano, con consejos.
 - "Llevar al arquitecto": planta en PDF, modelo IFC y maqueta GLB.
 - Una IA puede conectarse por MCP y construir en la casa abierta ([guía](docs/conectar-ia.md)).
-- Paso "Tu IA": cómo conectar la IA que ya usás y pedidos listos para copiar.
+- Paso "Tu IA": chat con Claude dentro de Tekton, con fotos, usando tu propia clave.
+- También en "Tu IA": cómo conectar la IA que ya usás y pedidos listos para copiar.
 - "Mi lote": pasto en todo el lote, nombre del lugar y enlace para comprobar el punto en el mapa.
 - Un lado del lote partido en el editor ya no achica el frente.
 - La IA recibe una guía para dibujar un lote desde fotos, croquis y mapa, y acciones para vecinos con desnivel, pileta y

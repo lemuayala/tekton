@@ -3,9 +3,12 @@
 Tekton le abre su motor 3D a una IA con [MCP](https://modelcontextprotocol.io). Vos le hablás a la IA, ella construye y
 el cambio aparece en el editor que tenés abierto, sin recargar. No hace falta una clave de API: usás la IA que ya tenés.
 
+¿Preferís no conectar nada? El paso **Tu IA** trae un chat con Claude. Ese sí pide una clave de API y se paga por uso
+([cómo está hecho](adr/0005-chat-con-clave-propia.md)).
+
 ## 1. Conectar
 
-En la app, el paso **Tu IA** tiene todo esto listo para copiar, con pedidos para tu proyecto.
+En la app, **Tu IA → Usar la IA que ya tenés** tiene todo esto listo para copiar, con pedidos para tu proyecto.
 
 Con la app andando (`corepack pnpm dev`), el servidor está en `http://localhost:3100/api/mcp`.
 
