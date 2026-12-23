@@ -18,6 +18,9 @@
     "@pascal-app/editor": "1.1.6",
     "@pascal-app/nodes": "1.1.6",
     "@pascal-app/viewer": "1.1.6",
+    "@tekton/domain": "workspace:*",
+    "@tekton/scene": "workspace:*",
+    "@tekton/ui": "workspace:*",
     "lucide-react": "1.96.0"
   },
   "peerDependencies": {
