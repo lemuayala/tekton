@@ -63,6 +63,8 @@ const ICONS: Readonly<Record<string, string>> = {
   zone: lucide.SquareDashed,
 }
 
+export const ICON_NAMES = Object.keys(ICONS)
+
 const STROKE = '#FDBA74'
 
 /** SVG para un pedido como "wall.webp". Un nombre desconocido recibe un cubo, nunca una imagen rota. */

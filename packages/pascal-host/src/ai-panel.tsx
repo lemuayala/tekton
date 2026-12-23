@@ -7,8 +7,8 @@ import { KeyForm } from './chat/key-form'
 import { ERROR_TEXT, formatCost, STARTERS } from './chat/messages'
 import { Transcript } from './chat/transcript'
 import { useChat } from './chat/use-chat'
-import { Section } from './fields'
-import { useProjectId } from './project-context'
+import { PanelBody, Section } from './fields'
+import { useProject } from './project-context'
 
 function Copyable({ label, text }: { label: string; text: string }) {
   const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle')
@@ -37,7 +37,7 @@ function Copyable({ label, text }: { label: string; text: string }) {
 
 /** Para quien ya paga otra IA: la conecta por MCP y no gasta en la API. */
 function OwnAi() {
-  const projectId = useProjectId()
+  const { id: projectId } = useProject()
   const url = `${window.location.origin}/api/mcp`
   const open = `Usá Tekton y cargá el proyecto ${projectId}.`
   return (
@@ -119,8 +119,37 @@ function ChatFooter() {
   )
 }
 
-/** Panel "Tu IA": el chat con Claude y, para quien prefiera, cómo conectar otra IA. */
+/** La edición web no manda nada a ningún servidor, así que no puede tener la IA adentro. */
+function OnlyOnYourComputer() {
+  return (
+    <PanelBody>
+      <Section title="La IA está en la versión para tu computadora">
+        <p className="text-sm text-tk-text-2">
+          Acá tu casa queda solo en este navegador. Para diseñar con Claude, instalá Tekton en tu computadora:
+          es gratis, y ahí tu clave queda guardada solo en tu equipo.
+        </p>
+        <a
+          className="text-sm text-tk-link underline"
+          href="https://github.com/lemuayala/tekton"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Cómo instalarlo
+        </a>
+        <p className="text-sm text-tk-text-2">
+          Para llevar esta casa, andá a “Llevar al arquitecto”, descargá la copia de Tekton y abrila allá.
+        </p>
+      </Section>
+    </PanelBody>
+  )
+}
+
 export function AiPanel() {
+  return useProject().assistant ? <ChatPanel /> : <OnlyOnYourComputer />
+}
+
+/** Panel "Tu IA": el chat con Claude y, para quien prefiera, cómo conectar otra IA. */
+function ChatPanel() {
   const { keyState, entries, working, error, send } = useChat()
   const ready = keyState === 'ready'
   const last = entries.at(-1)

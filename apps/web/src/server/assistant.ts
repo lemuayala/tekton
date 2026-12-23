@@ -1,7 +1,6 @@
 import 'server-only'
 import { createFileConversationStore, createFileKeyStore, runTurn } from '@tekton/assistant'
 import type { ChatErrorCode, ChatEvent, ChatRequest } from '@tekton/domain'
-import { isLocalRequest } from '@tekton/mcp'
 import { sceneStore } from './scene-store'
 
 export const keys = createFileKeyStore()
@@ -18,11 +17,6 @@ const running = () => {
 }
 export const isBusy = (projectId: string) => running().has(projectId)
 export const stopTurn = (projectId: string) => running().get(projectId)?.abort()
-
-/** El chat gasta plata de la persona: nadie de afuera de esta computadora, ni otra página web, puede usarlo. */
-export function onlyLocal(request: Request): Response | null {
-  return isLocalRequest(request) ? null : Response.json({ error: 'forbidden' }, { status: 403 })
-}
 
 export const chatError = (code: ChatErrorCode, status: number) =>
   Response.json({ type: 'error', code, kept: false } satisfies ChatEvent, { status })

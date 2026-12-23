@@ -1,10 +1,13 @@
 import type { ComponentPropsWithoutRef } from 'react'
 import { cn } from './cn'
 
-type ButtonProps = ComponentPropsWithoutRef<'button'> & {
-  variant?: 'primary' | 'glass'
-  size?: 'md' | 'lg'
+interface ButtonLook {
+  variant?: 'primary' | 'glass' | undefined
+  size?: 'md' | 'lg' | undefined
 }
+
+type ButtonProps = ComponentPropsWithoutRef<'button'> & ButtonLook
+type ButtonLinkProps = ComponentPropsWithoutRef<'a'> & ButtonLook
 
 const VARIANTS = {
   primary:
@@ -14,24 +17,20 @@ const VARIANTS = {
 
 const SIZES = { md: 'h-10 px-4 text-sm', lg: 'h-12 px-6 text-[15px]' } as const
 
-/** Botón con las dos variantes de las maquetas: naranja Sunset (acción principal) y vidrio. */
-export function Button({
-  variant = 'primary',
-  size = 'md',
-  className,
-  type = 'button',
-  ...rest
-}: ButtonProps) {
-  return (
-    <button
-      type={type}
-      className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-full font-semibold transition active:scale-[0.97] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tk-link',
-        VARIANTS[variant],
-        SIZES[size],
-        className,
-      )}
-      {...rest}
-    />
+const buttonClass = ({ variant = 'primary', size = 'md' }: ButtonLook, className?: string) =>
+  cn(
+    'inline-flex items-center justify-center gap-2 rounded-full font-semibold transition active:scale-[0.97] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tk-link',
+    VARIANTS[variant],
+    SIZES[size],
+    className,
   )
+
+/** Botón con las dos variantes de las maquetas: naranja Sunset (acción principal) y vidrio. */
+export function Button({ variant, size, className, type = 'button', ...rest }: ButtonProps) {
+  return <button type={type} className={buttonClass({ variant, size }, className)} {...rest} />
+}
+
+/** El mismo botón, cuando lleva a otro lugar. */
+export function ButtonLink({ variant, size, className, ...rest }: ButtonLinkProps) {
+  return <a className={buttonClass({ variant, size }, className)} {...rest} />
 }

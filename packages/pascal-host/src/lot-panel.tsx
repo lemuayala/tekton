@@ -65,7 +65,7 @@ function LocationField({ value }: { value: GeoPoint | null }) {
           id={id}
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="-24.18, -65.30"
+          placeholder="-34.60, -58.38"
           className="h-9 rounded-lg border border-tk-line bg-tk-inset px-3 text-sm placeholder:text-tk-dim focus:outline-2 focus:outline-tk-link"
         />
         <div className="flex gap-2">

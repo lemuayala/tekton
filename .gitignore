@@ -1,6 +1,7 @@
 # Dependencias y builds
 node_modules/
 .next/
+.next-web/
 dist/
 coverage/
 .turbo/

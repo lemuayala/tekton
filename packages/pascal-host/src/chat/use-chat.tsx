@@ -37,7 +37,15 @@ export function useChat(): Chat {
 const codeOf = (error: unknown): ChatErrorCode => (error instanceof api.ChatFailure ? error.code : 'failed')
 
 /** Vive por encima de los paneles: se puede cambiar de paso mientras la IA trabaja. */
-export function ChatProvider({ projectId, children }: { projectId: string; children: ReactNode }) {
+export function ChatProvider({
+  projectId,
+  enabled,
+  children,
+}: {
+  projectId: string
+  enabled: boolean
+  children: ReactNode
+}) {
   const [keyState, setKeyState] = useState<KeyState>('loading')
   const [entries, setEntries] = useState<ChatEntry[]>([])
   const [costUsd, setCostUsd] = useState(0)
@@ -46,6 +54,7 @@ export function ChatProvider({ projectId, children }: { projectId: string; child
   const running = useRef<AbortController | null>(null)
 
   useEffect(() => {
+    if (!enabled) return
     let current = true
     Promise.all([api.hasKey(), api.loadTranscript(projectId)])
       .then(([configured, transcript]) => {
@@ -63,7 +72,7 @@ export function ChatProvider({ projectId, children }: { projectId: string; child
       current = false
       running.current?.abort()
     }
-  }, [projectId])
+  }, [projectId, enabled])
 
   const send = useCallback<Chat['send']>(
     async (text, images) => {

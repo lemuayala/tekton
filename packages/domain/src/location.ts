@@ -12,7 +12,7 @@ const PATTERNS = [
 ]
 
 /**
- * Lee una ubicación pegada: "-24.18, -65.30", o el enlace largo de Google Maps u OpenStreetMap.
+ * Lee una ubicación pegada: "-34.60, -58.38", o el enlace largo de Google Maps u OpenStreetMap.
  * Los enlaces cortos (maps.app.goo.gl) no traen las coordenadas adentro: devuelve null.
  */
 export function parseLocation(text: string): GeoPoint | null {

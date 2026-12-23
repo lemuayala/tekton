@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"],
+      "@edition/*": ["./src/editions/web/*"]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "src",
+    ".next-web/types/**/*.ts",
+    "next.config.ts",
+    "../../packages/pascal-host/src/vendor-types.d.ts"
+  ],
+  "exclude": ["node_modules", "src/**/*.local.ts", "src/editions/local", "src/server"]
+}

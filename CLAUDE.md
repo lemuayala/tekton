@@ -17,6 +17,9 @@ rioplatense. Modo oscuro primero.
 - Lo que cambia el lote o calcula el sol va en `packages/scene`: lo usan el panel y la herramienta MCP.
 - Lo que una IA conectada debe saber para relevar un lote va en `packages/mcp/src/guide.ts` (herramienta y prompt), sin datos
   de personas reales. El servidor de desarrollo no recarga `packages/mcp` ni `packages/scene` para el MCP: reiniciarlo.
+- Hay dos ediciones (ADR 0006): `src/editions/{local,web}`. La web se publica en Vercel y no puede importar `src/server`: una
+  ruta nueva del servidor se llama `route.local.ts` y empieza con `onlyLocal`. Si Pascal suma un servidor de afuera, va en
+  `apps/web/security-headers.ts`.
 - El chat (`packages/assistant`, ADR 0005) solo puede usar las acciones de `tools.ts`: una herramienta nueva para el chat se
   suma ahí con su texto. Nunca probar con una clave real: `testing/fake-claude.ts` imita la API.
 - Pascal apoya un muro sobre toda losa que toque, y estira 6 cm las losas hacia los muros: un terreno dibujado junto a un

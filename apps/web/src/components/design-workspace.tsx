@@ -1,11 +1,12 @@
 'use client'
 
-import type { PanelId, SaveStatus, SceneGraph } from '@tekton/pascal-host'
+import type { PanelId, SaveStatus } from '@tekton/pascal-host'
 import { StepNav } from '@tekton/ui'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { panelOf, projectSteps, type StepId, stepHref, stepOf } from '@/lib/steps'
+import type { ProjectSource } from '@/projects/source'
 
 // El editor usa WebGPU y APIs del navegador: se carga solo en el cliente.
 const PascalEditor = dynamic(() => import('@tekton/pascal-host').then((m) => m.loadPascalEditor()), {
@@ -20,8 +21,10 @@ const PascalEditor = dynamic(() => import('@tekton/pascal-host').then((m) => m.l
 interface DesignWorkspaceProps {
   projectId: string
   name: string
-  initialVersion: number
   initialStep: StepId
+  source: ProjectSource
+  /** La edición web no trae la IA: necesita el servidor de esta computadora. */
+  assistant: boolean
 }
 
 const STATUS_LABEL: Partial<Record<SaveStatus, string>> = {
@@ -31,15 +34,7 @@ const STATUS_LABEL: Partial<Record<SaveStatus, string>> = {
   paused: 'Guardado en pausa',
 }
 
-interface StoredScene {
-  version: number
-  graph: SceneGraph
-  nodeCount: number
-}
-
-export function DesignWorkspace({ projectId, name, initialVersion, initialStep }: DesignWorkspaceProps) {
-  const versionRef = useRef(initialVersion)
-  const loadedRef = useRef(false)
+export function DesignWorkspace({ projectId, name, initialStep, source, assistant }: DesignWorkspaceProps) {
   const [status, setStatus] = useState<SaveStatus>('idle')
 
   const [panel, setPanel] = useState<PanelId>(panelOf(initialStep))
@@ -52,54 +47,6 @@ export function DesignWorkspace({ projectId, name, initialVersion, initialStep }
       window.history.replaceState(null, '', stepHref(projectId, stepOf(next)))
     },
     [projectId],
-  )
-
-  const fetchScene = useCallback(async (): Promise<StoredScene> => {
-    const res = await fetch(`/api/scenes/${projectId}`, { cache: 'no-store' })
-    if (!res.ok) throw new Error(`No se pudo abrir el proyecto (${res.status})`)
-    return res.json()
-  }, [projectId])
-
-  const load = useCallback(async (): Promise<SceneGraph | null> => {
-    const scene = await fetchScene()
-    versionRef.current = scene.version
-    loadedRef.current = true
-    return scene.nodeCount > 0 ? scene.graph : null
-  }, [fetchScene])
-
-  /** Cambios de la IA: llega el número de versión y, si es más nueva que la nuestra, se trae la escena. */
-  const subscribe = useCallback(
-    (apply: (graph: SceneGraph) => void) => {
-      const events = new EventSource(`/api/scenes/${projectId}/events`)
-      events.onmessage = async (event) => {
-        const { version } = JSON.parse(event.data) as { version: number }
-        if (!loadedRef.current || version <= versionRef.current) return
-        try {
-          const scene = await fetchScene()
-          if (scene.version <= versionRef.current) return
-          versionRef.current = scene.version
-          apply(scene.graph)
-        } catch (error) {
-          console.error('[tekton] No se pudo traer el cambio de la IA', error)
-        }
-      }
-      return () => events.close()
-    },
-    [projectId, fetchScene],
-  )
-
-  const save = useCallback(
-    async (graph: SceneGraph, options?: { keepalive?: boolean }) => {
-      const res = await fetch(`/api/scenes/${projectId}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json', 'If-Match': String(versionRef.current) },
-        body: JSON.stringify({ name, graph }),
-        ...(options?.keepalive ? { keepalive: true } : {}),
-      })
-      if (!res.ok) throw new Error(`No se pudo guardar (${res.status})`)
-      versionRef.current = ((await res.json()) as { version: number }).version
-    },
-    [projectId, name],
   )
 
   return (
@@ -137,9 +84,11 @@ export function DesignWorkspace({ projectId, name, initialVersion, initialStep }
       <div className="relative min-h-0 flex-1">
         <PascalEditor
           projectId={projectId}
-          load={load}
-          save={save}
-          subscribe={subscribe}
+          projectName={name}
+          assistant={assistant}
+          load={source.load}
+          save={source.save}
+          subscribe={source.subscribe}
           onSaveStatusChange={setStatus}
           panel={panel}
           onPanelChange={showPanel}

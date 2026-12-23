@@ -63,3 +63,9 @@ test('otra página web no puede usar el chat', async ({ request }) => {
   const key = await request.put('/api/assistant-key', { headers, data: { key: TEST_KEY } })
   expect([chat.status(), key.status()]).toEqual([403, 403])
 })
+
+test('otra página web no puede leer las casas', async ({ request }) => {
+  const headers = { origin: 'https://ejemplo.com' }
+  expect((await request.get('/api/scenes', { headers })).status()).toBe(403)
+  expect((await request.get('/', { headers })).status()).toBe(403)
+})
