@@ -1,0 +1,25 @@
+# Dependencias y builds
+node_modules/
+.next/
+dist/
+coverage/
+.turbo/
+*.tsbuildinfo
+
+# Pruebas
+playwright-report/
+test-results/
+blob-report/
+
+# Entorno y datos locales
+.env
+.env.local
+.env.*.local
+.tekton-data/
+
+# Grafo de graphify: solo local (decisión del proyecto)
+graphify-out/
+
+# Sistema
+.DS_Store
+Thumbs.db
