@@ -1,0 +1,7 @@
+{
+  "extends": "@tekton/config/tsconfig.pascal.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["src", "vitest.config.ts"]
+}
