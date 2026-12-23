@@ -6,6 +6,8 @@ import { defineConfig, devices } from '@playwright/test'
 const PORT = 3101
 /** Una IA simulada: las pruebas nunca llaman a Claude ni gastan. */
 const CLAUDE_PORT = 3102
+/** La edición que se publica en internet (docs/adr/0006). */
+const WEB_PORT = 3103
 const isCI = Boolean(process.env.CI)
 
 // Playwright vuelve a leer este archivo en cada worker: la carpeta se crea una sola vez y se hereda por entorno.
@@ -19,15 +21,23 @@ const lightScene = {
   viewport: { width: 1100, height: 640 },
   storageState: {
     cookies: [],
-    origins: [
-      {
-        origin: `http://localhost:${PORT}`,
-        localStorage: [
-          { name: 'viewer-preferences', value: JSON.stringify({ state: { shadows: false }, version: 0 }) },
-        ],
-      },
-    ],
+    origins: [PORT, WEB_PORT].map((port) => ({
+      origin: `http://localhost:${port}`,
+      localStorage: [
+        { name: 'viewer-preferences', value: JSON.stringify({ state: { shadows: false }, version: 0 }) },
+      ],
+    })),
   },
+}
+
+const desktop = {
+  ...devices['Desktop Chrome'],
+  viewport: { width: 1440, height: 900 },
+  ...(isCI ? lightScene : {}),
+  // En Windows, el Edge instalado (firmado); en CI, el Chromium de Playwright.
+  ...(process.platform === 'win32' && !isCI ? { channel: 'msedge' } : {}),
+  // Sin placa de video, WebGL por software.
+  launchOptions: { args: ['--enable-unsafe-swiftshader'] },
 }
 
 /** Corre contra el build de producción (`pnpm build` antes) y con una base temporal: nunca toca proyectos reales. */
@@ -48,18 +58,8 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   projects: [
-    {
-      name: 'escritorio',
-      use: {
-        ...devices['Desktop Chrome'],
-        viewport: { width: 1440, height: 900 },
-        ...(isCI ? lightScene : {}),
-        // En Windows, el Edge instalado (firmado); en CI, el Chromium de Playwright.
-        ...(process.platform === 'win32' && !isCI ? { channel: 'msedge' } : {}),
-        // Sin placa de video, WebGL por software.
-        launchOptions: { args: ['--enable-unsafe-swiftshader'] },
-      },
-    },
+    { name: 'escritorio', testIgnore: 'web.spec.ts', use: desktop },
+    { name: 'web', testMatch: 'web.spec.ts', use: { ...desktop, baseURL: `http://localhost:${WEB_PORT}` } },
   ],
   webServer: [
     {
@@ -75,6 +75,12 @@ export default defineConfig({
         TEKTON_DATA_DIR: process.env.TEKTON_DATA_DIR,
         TEKTON_CLAUDE_URL: `http://127.0.0.1:${CLAUDE_PORT}`,
       },
+      reuseExistingServer: false,
+    },
+    {
+      command: `node --env-file=edition-web.env node_modules/next/dist/bin/next start --port ${WEB_PORT}`,
+      cwd: '../apps/web',
+      url: `http://localhost:${WEB_PORT}`,
       reuseExistingServer: false,
     },
   ],
