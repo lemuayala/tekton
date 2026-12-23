@@ -35,7 +35,8 @@ const nextConfig: NextConfig = {
   // En el servidor los carga Node: el almacén usa node:sqlite, y el motor (core) tiene que ser la misma copia para los dos.
   serverExternalPackages: ['@pascal-app/core', '@pascal-app/mcp'],
   turbopack: { root: path.resolve(appDir, '../..') },
-  // Los íconos son SVG propios y la app corre local: no hace falta el optimizador de imágenes.
+  // El editor pide sus íconos con next/image y los nuestros son SVG, que el optimizador rechaza. Las fotos de la
+  // portada ya vienen en dos tamaños (docs/portada.md).
   images: { unoptimized: true },
   // La guía para agentes de este repo es la de la raíz (CLAUDE.md / AGENTS.md).
   agentRules: false,

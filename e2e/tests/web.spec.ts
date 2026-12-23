@@ -52,6 +52,13 @@ test('la casa queda en el navegador y viaja en una copia', async ({ page }) => {
     await page.waitForLoadState('networkidle')
   }
 
+  const broken = await page
+    .locator('img')
+    .evaluateAll((images: HTMLImageElement[]) =>
+      images.filter((i) => i.complete && i.src && !i.naturalWidth).map((i) => i.src),
+    )
+  expect(broken).toEqual([])
+
   // La IA no está en esta edición, y se explica por qué.
   await page.getByRole('link', { name: 'Tu IA' }).click()
   await expect(page.getByText('La IA está en la versión para tu computadora')).toBeVisible()
@@ -87,9 +94,17 @@ test('la casa queda en el navegador y viaja en una copia', async ({ page }) => {
   expect([...hosts].filter((host) => !allowed.includes(host))).toEqual([])
 })
 
-test('la portada web es accesible', async ({ page }) => {
+test('la portada web lleva a empezar y es accesible', async ({ page }) => {
   await page.goto('/')
+  await expect(page).toHaveTitle('Tekton · Diseñá tu casa en tu propio terreno')
+  await page.getByRole('link', { name: 'Empezar mi casa' }).click()
+  await expect(page.getByLabel('Nombre del proyecto')).toBeInViewport()
   await expect(page.getByText('Todavía no hay proyectos')).toBeVisible()
+  // Recorre la página: las fotos se piden recién al acercarse.
+  for (const photo of await page.locator('main img').all()) {
+    await photo.scrollIntoViewIfNeeded()
+    await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
+  }
   const { violations } = await new AxeBuilder({ page }).analyze()
   expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([])
 })
