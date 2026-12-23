@@ -3,6 +3,10 @@
 _τέκτων: el que construye._ Diseñá tu casa en tu propio terreno, aprendé lo básico de arquitectura en el camino y
 llevale a tu arquitecto una maqueta que pueda abrir y corregir.
 
+**Probala en el navegador:** https://tekton-ar.vercel.app (gratis y sin cuenta; tu casa queda en tu navegador).
+
+![Una casa diseñada en Tekton al anochecer](apps/web/src/editions/web/landing/images/hero-1200.webp)
+
 Proyecto personal, sin fines de lucro y de código abierto (MIT). El motor 3D es
 [Pascal Editor](https://github.com/pascalorg/editor). No tiene relación con el Tekton de CI/CD (tekton.dev).
 
