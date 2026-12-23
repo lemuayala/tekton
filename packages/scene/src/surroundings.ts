@@ -1,7 +1,8 @@
 import type { PlanPoint } from '@tekton/domain'
 import { z } from 'zod'
+import { GRASS, groundFloor, type NodeChanges } from './ground'
 import { readLot } from './lot'
-import { findSite, type SceneNodeLike, type SceneNodes } from './nodes'
+import { findSite, type SceneNodes } from './nodes'
 import { contains, dot, type Edge, edgeAt, type Ring } from './plan'
 
 const SIDES = ['front', 'rear', 'left', 'right'] as const
@@ -50,31 +51,6 @@ export const Pool = z.object({
   name: z.string().min(1).max(80).default('Pileta'),
 })
 export type Pool = z.input<typeof Pool>
-
-export interface NodeChanges {
-  remove: string[]
-  create: SceneNodeLike[]
-}
-
-/** La planta baja y cómo pasar un punto del lote a sus coordenadas. */
-function groundFloor(nodes: SceneNodes) {
-  const levels = Object.values(nodes).filter(
-    (n) => n.type === 'level' && (n.metadata as { role?: string } | undefined)?.role !== 'roof',
-  )
-  const order = (n: SceneNodeLike) => (typeof n.level === 'number' ? n.level : 0)
-  const level = levels.find((n) => order(n) === 0) ?? levels.sort((a, b) => order(a) - order(b))[0]
-  if (!level) return null
-  const building = level.parentId ? nodes[level.parentId] : undefined
-  const [px = 0, , pz = 0] = (building?.position as number[] | undefined) ?? []
-  const angle = (building?.rotation as number[] | undefined)?.[1] ?? 0
-  const cos = Math.cos(angle)
-  const sin = Math.sin(angle)
-  const toLevel = ([x, z]: PlanPoint): PlanPoint => [
-    (x - px) * cos - (z - pz) * sin,
-    (x - px) * sin + (z - pz) * cos,
-  ]
-  return { id: level.id, toLevel }
-}
 
 /** El borde del lote que corresponde a cada lado, visto desde la calle. */
 function edgeOf(ring: Ring, frontEdge: number, which: LotSide): Edge | null {
@@ -146,6 +122,7 @@ export function surroundingsChanges(nodes: SceneNodes, input: Surroundings): Nod
         elevation: levelM,
         thickness: outside ? levelM : 0.05,
         recessed: !outside,
+        slots: { surface: GRASS },
       })
     }
     if (wallHeightM > 0) {

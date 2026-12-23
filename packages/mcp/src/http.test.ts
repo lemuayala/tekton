@@ -158,10 +158,12 @@ describe('MCP de Tekton por HTTP', () => {
     expect(built.find((n) => n.type === 'roof')).toMatchObject({
       position: [expect.any(Number), expect.closeTo(0.25), expect.any(Number)],
     })
+    expect((await ai.call('set_lawn')).data.enabled).toBe(true)
     expect((await ai.call('add_pool', { center: [-3, 5], size: [3, 6] })).data.insideLot).toBe(true)
     const graph = (await store.load(project.id))?.graph
     const ids = Object.keys(graph?.nodes ?? {}).filter((id) => id.includes('tekton'))
-    expect(ids).toHaveLength(5)
+    expect(ids).toHaveLength(6)
+    expect(graph?.nodes).toMatchObject({ slab_tekton_pasto: { holes: [expect.any(Array)] } })
   })
 
   it('si la persona editó en el medio, la IA sigue sobre esa versión sin pisarla', async () => {

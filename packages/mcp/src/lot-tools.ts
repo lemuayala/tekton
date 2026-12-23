@@ -5,11 +5,13 @@ import { GeoPoint, sunPosition } from '@tekton/domain'
 import {
   findSite,
   LotChange,
+  lawnChanges,
   lotPatch,
   type NodeChanges,
   Pool,
   poolChanges,
   readLot,
+  refreshLawn,
   type SceneNodes,
   Surroundings,
   sunReport,
@@ -54,11 +56,17 @@ export function registerLotTools(server: McpServer, operations: SceneOperations)
     openWorldHint: false,
   }
 
-  async function apply(source: string, { remove, create }: NodeChanges) {
+  function patch({ remove, create }: NodeChanges) {
     operations.applyPatch([
       ...remove.map((id) => ({ op: 'delete', id })),
       ...create.map((node) => ({ op: 'create', node, parentId: node.parentId })),
     ] as never)
+  }
+
+  async function apply(source: string, changes: NodeChanges) {
+    patch(changes)
+    const lawn = refreshLawn(nodes())
+    if (lawn) patch(lawn)
     return persistencePayload(await publishLiveSceneSnapshot(operations, source))
   }
 
@@ -130,6 +138,26 @@ export function registerLotTools(server: McpServer, operations: SceneOperations)
   )
 
   server.registerTool(
+    'set_lawn',
+    {
+      title: 'Poner pasto en el lote',
+      description:
+        'Cubre todo el lote de pasto, con hueco en las piletas; se rehace solo al cambiar el lote o agregar una pileta. enabled false lo saca.',
+      inputSchema: z.object({ enabled: z.boolean().default(true) }),
+      annotations: { ...edits, idempotentHint: true },
+    },
+    async ({ enabled }) => {
+      const changes = lawnChanges(nodes(), enabled)
+      if (!changes) return noSite()
+      patch(changes)
+      return answer({
+        enabled,
+        ...persistencePayload(await publishLiveSceneSnapshot(operations, 'set_lawn')),
+      })
+    },
+  )
+
+  server.registerTool(
     'add_pool',
     {
       title: 'Agregar una pileta',
@@ -178,6 +206,8 @@ export function registerLotTools(server: McpServer, operations: SceneOperations)
       const site = findSite(nodes())
       if (!site) return noSite()
       operations.updateNode(site.id as never, lotPatch(site, change) as never)
+      const lawn = refreshLawn(nodes())
+      if (lawn) patch(lawn)
       const persistence = await publishLiveSceneSnapshot(operations, 'set_lot')
       return answer({ lot: lotSummary(nodes()), ...persistencePayload(persistence) })
     },

@@ -30,11 +30,13 @@ Lo más cercano se ve más grande: no compares cosas a distinta distancia. Medí
 un dato para preguntar.
 
 ## 5. Dibujar, en este orden
-1. load_scene (o create_project), get_lot, set_lot.
+1. load_scene (o create_project), get_lot, set_lot (también place: localidad, municipio, provincia, país). set_lawn si
+   en las fotos hay pasto o yuyos: sin eso el suelo se ve gris.
 2. set_surroundings: terrenos vecinos más altos o más bajos y sus muros. Mirá siempre si hay pendiente.
 3. create_room por cada parte construida, con puertas y ventanas. El polígono va por el eje del muro: a la medida
    exterior restale un espesor. Un salón sin divisiones es un solo ambiente: no inventes paredes.
-4. add_column para columnas. create_stair para escaleras.
+4. add_column para columnas. create_stair para escaleras. Si abajo queda hueco (una
+   puerta, un depósito), apply_patch con fillToFloor false en la escalera y en cada uno de sus tramos.
 5. create_roof. Losa plana: roofType "flat", con width, depth y center que incluyan los voladizos, y overhang 0.
 6. add_pool para la pileta. Si responde insideLot false, revisá las medidas antes de seguir.
 7. Obra sin carpinterías: una sola llamada a apply_patch con
@@ -42,7 +44,8 @@ un dato para preguntar.
 8. Vigas: apply_patch con {"op":"create","parentId":"<planta baja>","node":{"object":"node","type":"beam","name":"Viga",
    "start":[x,z],"end":[x,z],"width":0.3,"depth":0.35,"topElevation":<alto del muro>}}.
 9. paint para materiales. Piedra: "library:flooring-wallstone1". Hormigón: "library:concrete-raw". Revoque:
-   "library:concrete-plaster". Pileta: "library:flooring-pooltiles". Las vigas no se pueden pintar: avisalo.
+   "library:concrete-plaster". Pileta: "library:flooring-pooltiles". Una escalera lleva role "treads" y después
+   "body". Las vigas no se pueden pintar: avisalo.
 
 ## 6. Controlar
 - verify_scene. Sumá las cotas en cada dirección y compará con el lote: lo que no entra es un error tuyo o un dato mal.

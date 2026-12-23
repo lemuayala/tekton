@@ -48,4 +48,19 @@ export function edgeAt(ring: Ring, index: number): Edge | null {
   return { a, b, lengthM, outward: [(sign * dz) / lengthM, (-sign * dx) / lengthM] }
 }
 
+/** Une los tramos seguidos en línea recta: dividir un lado en el editor no cambia ni la forma ni cuál es el frente. */
+export function straighten(ring: Ring, frontEdge: number): { ring: Ring; frontEdge: number } {
+  const corners = ring.flatMap((_, i) => {
+    const before = edgeAt(ring, (i + ring.length - 1) % ring.length)
+    const after = edgeAt(ring, i)
+    return before && after && dot(before.outward, after.outward) > 1 - 1e-8 ? [] : [i]
+  })
+  if (corners.length < 3 || corners.length === ring.length) return { ring, frontEdge }
+  const start = corners.findLastIndex((i) => i <= frontEdge)
+  return {
+    ring: corners.flatMap((i) => ring.slice(i, i + 1)),
+    frontEdge: start === -1 ? corners.length - 1 : start,
+  }
+}
+
 export const dot = (a: PlanPoint, b: PlanPoint): number => a[0] * b[0] + a[1] * b[1]

@@ -48,6 +48,10 @@ function triple(value: unknown): [number, number, number] {
 const height = (value: unknown, fallback: number): number =>
   typeof value === 'number' && value > 0 ? value : fallback
 
+/** Pasto, sendas y patios: están afuera, no cubren el lote. */
+const isFlatwork = (node: SceneNodeLike): boolean =>
+  typeof node.metadata === 'object' && node.metadata !== null && 'flatwork' in node.metadata
+
 export interface BuiltScene {
   /** Muros y cercos, que son los que tapan el sol. */
   obstacles: Obstacle[]
@@ -61,7 +65,7 @@ export function readBuilt(nodes: SceneNodes): BuiltScene {
   const obstacles: Obstacle[] = []
   const footprints: Ring[] = []
   for (const node of Object.values(nodes)) {
-    if (node.visible === false) continue
+    if (node.visible === false || isFlatwork(node)) continue
     if ((node.type === 'wall' || node.type === 'fence') && isPoint(node.start) && isPoint(node.end)) {
       const { toSite, baseM, levelHeightM } = place(node)
       const topM = baseM + height(node.height, node.type === 'wall' ? levelHeightM : DEFAULT_FENCE_M)
