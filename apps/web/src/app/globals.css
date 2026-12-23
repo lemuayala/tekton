@@ -1,0 +1,8 @@
+@import "tailwindcss";
+@import "@tekton/pascal-host/theme.css";
+@import "@tekton/ui/theme.css";
+
+html,
+body {
+  height: 100%;
+}

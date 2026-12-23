@@ -1,0 +1,24 @@
+{
+  "name": "@tekton/storage",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "check-types": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@pascal-app/core": "1.1.6",
+    "@pascal-app/mcp": "1.1.6"
+  },
+  "devDependencies": {
+    "@tekton/config": "workspace:*",
+    "@types/node": "22.20.8",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}

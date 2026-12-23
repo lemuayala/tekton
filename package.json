@@ -14,8 +14,8 @@
     "check:fix": "biome check --write .",
     "format": "biome format --write .",
     "test": "turbo run test",
-    "e2e": "pnpm --filter @tekton/e2e test",
-    "ci": "pnpm check && pnpm test && pnpm build"
+    "e2e": "turbo run e2e",
+    "verify": "biome check . && turbo run check-types test build e2e"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",

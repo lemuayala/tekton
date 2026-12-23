@@ -1,0 +1,30 @@
+# Tekton — guía para trabajar en el repo
+
+App para que el dueño de un lote diseñe su casa, aprenda y le lleve una maqueta a su arquitecto. Textos en español
+rioplatense. Modo oscuro primero.
+
+## Antes de tocar código
+
+- Grafo de conocimiento **solo local** (`graphify-out/` está en `.gitignore`):
+  `C:/Users/Lemuel/.graphify-venv/Scripts/python.exe -m graphify query "<pregunta>" --budget 800`.
+  Si `hook install` agrega una línea a `.gitattributes`, revertirla.
+- Node portable en esta PC: `export PATH="$HOME/tools/nodejs-22:$PATH" COREPACK_HOME="$HOME/tools/corepack"` y `pnpm …` (corepack ya usa la versión fijada).
+- Decisiones en `docs/adr/`. Una decisión transversal nueva lleva su ADR.
+
+## Reglas
+
+- Capas en `docs/adr/0002`. `domain` es puro. Solo `packages/pascal-host` importa `@pascal-app/editor`.
+- Versiones exactas, alineadas con las que usa Pascal (`three` 0.187.0, no 0.188). Dependencia nueva: justificarla.
+- Nunca copiar al repo íconos, texturas, modelos ni sonidos de Pascal: no tienen licencia (ADR 0001).
+- `es.generated.json` no se edita a mano: el vocabulario se corrige en `src/i18n/es-ar.ts` y se corre `pnpm i18n`.
+- Antes de cerrar un cambio: `pnpm verify` (Biome, tipos, pruebas, build y e2e).
+
+## Lo aprendido
+
+- **Leer el Pascal instalado** (`packages/pascal-host/node_modules/@pascal-app/*`), no el `main` de GitHub: difieren.
+- Pascal compila solo 72 de ~3.960 textos en español; el resto viaja en el `.po` como "fuzzy".
+- El catálogo de idioma se registra **antes** de montar el editor; si llega en el medio, se pierde.
+- El editor avisa el estado del guardado con `onSaveStatusChange`; no llevarlo aparte.
+- En e2e hay dos trampas en la escena 3D: el lienzo nace de 300×150 (`scenePoint` espera su tamaño final) y Pascal
+  ignora el puntero mientras la cámara se mueve (`hoverScene` espera el cursor de la grilla). Nada de pausas fijas.
+- El sol de Pascal usa siempre la fecha de hoy (`daylight-atmosphere`): es lo que resuelve M3.

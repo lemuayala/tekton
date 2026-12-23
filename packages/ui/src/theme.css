@@ -1,0 +1,84 @@
+/*
+ * Tokens de Tekton: modo oscuro primero, estética de Glass UI (presets Smoked y Liquid Glass, tinte Sunset).
+ *
+ * Dos capas:
+ *  1. --tk-*: nuestros tokens semánticos. Los componentes de @tekton/ui usan solo estos.
+ *  2. Puente hacia Pascal: el editor lee las variables tipo shadcn (--background, --card, --border…).
+ *     Las definimos desde nuestros tokens para que sus paneles se vean como el resto de la app.
+ *
+ * Se importa DESPUÉS de "@tekton/pascal-host/theme.css" para que este puente gane.
+ */
+
+/* Clases que Tailwind tiene que generar: las nuestras y las variantes de Glass UI. */
+@source "../node_modules/@lemuayala/glass-ui-core/dist";
+@source "./";
+
+@theme {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --color-tk-bg: #0c0a09;
+  --color-tk-panel: rgb(28 25 23 / 0.66);
+  --color-tk-panel-soft: rgb(28 25 23 / 0.45);
+  --color-tk-inset: rgb(255 255 255 / 0.06);
+  --color-tk-line: rgb(255 255 255 / 0.12);
+  --color-tk-text: #f5f5f4;
+  --color-tk-text-2: #d6d3d1;
+  --color-tk-dim: #a8a29e;
+  --color-tk-accent: #f97316;
+  --color-tk-on-accent: #1c1917;
+  --color-tk-link: #fdba74;
+  --color-tk-learn: rgb(249 115 22 / 0.14);
+  --color-tk-learn-line: rgb(251 146 60 / 0.3);
+
+  --color-phase-existing: #e7e5e4;
+  --color-phase-demolish: #facc15;
+  --color-phase-new: #f87171;
+}
+
+:root,
+.dark {
+  color-scheme: dark;
+
+  /* Puente shadcn para el editor de Pascal */
+  --background: #0c0a09;
+  --foreground: #f5f5f4;
+  --card: rgb(28 25 23 / 0.72);
+  --card-foreground: #f5f5f4;
+  --popover: #1c1917;
+  --popover-foreground: #f5f5f4;
+  --primary: #f97316;
+  --primary-foreground: #1c1917;
+  --secondary: rgb(255 255 255 / 0.08);
+  --secondary-foreground: #f5f5f4;
+  --muted: rgb(255 255 255 / 0.06);
+  --muted-foreground: #a8a29e;
+  --accent: rgb(255 255 255 / 0.1);
+  --accent-foreground: #f5f5f4;
+  --border: rgb(255 255 255 / 0.12);
+  --input: rgb(255 255 255 / 0.14);
+  --ring: #fb923c;
+
+  --sidebar: #0c0a09;
+  --sidebar-foreground: #e7e5e4;
+  --sidebar-primary: #f97316;
+  --sidebar-primary-foreground: #1c1917;
+  --sidebar-accent: rgb(255 255 255 / 0.1);
+  --sidebar-accent-foreground: #f5f5f4;
+  --sidebar-border: rgb(255 255 255 / 0.12);
+}
+
+html {
+  background: var(--color-tk-bg);
+  color: var(--color-tk-text);
+}
+
+/* Accesibilidad: sin vidrio para quien pide menos transparencia (y como respaldo en equipos lentos). */
+@media (prefers-reduced-transparency: reduce) {
+  @layer utilities {
+    .tk-glass.tk-glass {
+      backdrop-filter: none;
+      background-color: #1c1917;
+    }
+  }
+}
