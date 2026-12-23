@@ -1,19 +1,22 @@
-import { notFound } from 'next/navigation'
-import { createSceneService } from '@/server/scene-service'
-import { sceneStore } from '@/server/scene-store'
+import { parseStep } from '@/lib/steps'
+import { loadProjectOr404 } from '@/server/load-project'
 import { DesignWorkspace } from './design-workspace'
 
 export const dynamic = 'force-dynamic'
 
 export async function generateMetadata({ params }: PageProps<'/proyecto/[id]'>) {
-  const { id } = await params
-  const scene = await createSceneService(sceneStore()).load(id)
-  return { title: scene ? `Diseñar · ${scene.name}` : 'Proyecto' }
+  return { title: (await loadProjectOr404((await params).id)).name }
 }
 
-export default async function DesignPage({ params }: PageProps<'/proyecto/[id]'>) {
-  const { id } = await params
-  const scene = await createSceneService(sceneStore()).load(id)
-  if (!scene) notFound()
-  return <DesignWorkspace projectId={scene.id} name={scene.name} initialVersion={scene.version} />
+export default async function ProjectPage({ params, searchParams }: PageProps<'/proyecto/[id]'>) {
+  const scene = await loadProjectOr404((await params).id)
+  const { paso } = await searchParams
+  return (
+    <DesignWorkspace
+      projectId={scene.id}
+      name={scene.name}
+      initialVersion={scene.version}
+      initialStep={parseStep(paso)}
+    />
+  )
 }

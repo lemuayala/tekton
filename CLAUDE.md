@@ -14,6 +14,7 @@ rioplatense. Modo oscuro primero.
 ## Reglas
 
 - Capas en `docs/adr/0002`. `domain` es puro. Solo `packages/pascal-host` importa `@pascal-app/editor`.
+- Lo que cambia el lote o calcula el sol va en `packages/scene`: lo usan el panel y la herramienta MCP.
 - Versiones exactas, alineadas con las que usa Pascal (`three` 0.187.0, no 0.188). Dependencia nueva: justificarla.
 - Nunca copiar al repo íconos, texturas, modelos ni sonidos de Pascal: no tienen licencia (ADR 0001).
 - `es.generated.json` no se edita a mano: el vocabulario se corrige en `src/i18n/es-ar.ts` y se corre `pnpm i18n`.
@@ -27,4 +28,12 @@ rioplatense. Modo oscuro primero.
 - El editor avisa el estado del guardado con `onSaveStatusChange`; no llevarlo aparte.
 - En e2e hay dos trampas en la escena 3D: el lienzo nace de 300×150 (`scenePoint` espera su tamaño final) y Pascal
   ignora el puntero mientras la cámara se mueve (`hoverScene` espera el cursor de la grilla). Nada de pausas fijas.
-- El sol de Pascal usa siempre la fecha de hoy (`daylight-atmosphere`): es lo que resuelve M3.
+- El sol que dibuja Pascal usa siempre la fecha de hoy (`daylight-atmosphere`); las horas de sol las calcula `packages/scene`.
+- Para tocar una casa abierta sin navegador: `node scripts/mcp.mjs` (`docs/conectar-ia.md`). En Git Bash, los datos con
+  acentos van en un archivo: por argumento llegan rotos.
+- `applySceneGraphToEditor` dispara el autoguardado: `PascalEditor` lo saltea si la escena es la misma que llegó de afuera.
+- Pascal exporta IFC aunque su README diga que solo importa.
+- El CI no tiene placa de video: a 1440×900 dibujaba 0,6 cuadros por segundo y Pascal no atendía el mouse. Más plazo no lo
+  arregla; menos píxeles y sin sombras sí (`lightScene` en `e2e/playwright.config.ts`).
+- `new SceneBridge()` usa la escena del editor, que es una por proceso: en el servidor mezclaba proyectos. Usar siempre
+  `createIsolatedBridge()` (`packages/storage`). Por eso `@pascal-app/core` es externo en `next.config.ts`: una sola copia.

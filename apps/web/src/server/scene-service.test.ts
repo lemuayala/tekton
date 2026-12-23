@@ -21,10 +21,11 @@ describe('scene service', () => {
     rmSync(dir, { recursive: true, force: true })
   })
 
-  it('crea un proyecto vacío y lo encuentra en la lista', async () => {
+  it('crea un proyecto con lote, edificio y planta baja, y lo encuentra en la lista', async () => {
     const meta = await service.create({ name: 'Mi casa' })
     expect((await service.list()).map((s) => s.id)).toContain(meta.id)
-    expect((await service.load(meta.id))?.graph).toEqual({ nodes: {}, rootNodeIds: [] })
+    const nodes = Object.values((await service.load(meta.id))?.graph.nodes ?? {})
+    expect(nodes.map((n) => (n as { type: string }).type).sort()).toEqual(['building', 'level', 'site'])
   })
 
   it('responde not_found al guardar un proyecto inexistente', async () => {

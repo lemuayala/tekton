@@ -1,9 +1,23 @@
 'use client'
 
 import { ItemsPanel, MaterialPaintPanel, type SidebarTab, useEditor } from '@pascal-app/editor'
-import { Hammer, Layers, type LucideIcon, Package, Palette, Settings } from 'lucide-react'
+import {
+  Hammer,
+  LandPlot,
+  Layers,
+  type LucideIcon,
+  Package,
+  Palette,
+  Send,
+  Settings,
+  Sun,
+} from 'lucide-react'
 import { type ComponentType, useEffect } from 'react'
 import { BuildPanel } from './build-panel'
+import { ExportPanel } from './export-panel'
+import { LotPanel } from './lot-panel'
+import type { PanelId } from './panels'
+import { SunPanel } from './sun-panel'
 
 /** Pintar dura lo que dura abierto el panel: al salir se vuelve a seleccionar. */
 function PaintPanel() {
@@ -33,7 +47,7 @@ function CatalogPanel() {
 /** "site" y "settings" son paneles propios de Pascal: el editor los dibuja por su id. */
 const BuiltIn = () => null
 
-function tab(id: string, label: string, Icon: LucideIcon, component: ComponentType) {
+function tab(id: PanelId, label: string, Icon: LucideIcon, component: ComponentType) {
   return {
     id,
     label,
@@ -45,9 +59,12 @@ function tab(id: string, label: string, Icon: LucideIcon, component: ComponentTy
 }
 
 export const SIDEBAR_TABS = [
+  tab('lote', 'Mi lote', LandPlot, LotPanel),
   tab('site', 'Escena', Layers, BuiltIn),
   tab('build', 'Construir', Hammer, BuildPanel),
   tab('paint', 'Pintar', Palette, PaintPanel),
   tab('items', 'Objetos', Package, CatalogPanel),
+  tab('sol', 'Sol', Sun, SunPanel),
+  tab('llevar', 'Llevar', Send, ExportPanel),
   tab('settings', 'Ajustes', Settings, BuiltIn),
 ]

@@ -1,4 +1,5 @@
 import {
+  defaultSceneGraph,
   type SceneMeta,
   SceneNotFoundError,
   type SceneStore,
@@ -20,8 +21,6 @@ export const SaveSceneInput = z.object({
     .passthrough(),
 })
 
-const emptyGraph = { nodes: {}, rootNodeIds: [] }
-
 export type SaveResult =
   | { ok: true; meta: SceneMeta }
   | { ok: false; error: 'not_found' | 'version_conflict' | 'empty_graph_rejected' }
@@ -31,7 +30,7 @@ export function createSceneService(store: SceneStore) {
     list: () => store.list(),
 
     create: (input: z.infer<typeof CreateSceneInput>) =>
-      store.save({ name: input.name, graph: emptyGraph, saveMode: 'checkpoint' }),
+      store.save({ name: input.name, graph: defaultSceneGraph(), saveMode: 'checkpoint' }),
 
     load: (id: string) => store.load(id),
 
