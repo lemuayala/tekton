@@ -5,6 +5,8 @@ el cambio aparece en el editor que tenés abierto, sin recargar. No hace falta u
 
 ## 1. Conectar
 
+En la app, el paso **Tu IA** tiene todo esto listo para copiar, con pedidos para tu proyecto.
+
 Con la app andando (`corepack pnpm dev`), el servidor está en `http://localhost:3100/api/mcp`.
 
 **Claude Code:**
@@ -82,6 +84,7 @@ Las de Tekton:
 | `get_lot`          | Lee el lote. En `missing` dice qué falta cargar                                                           |
 | `set_lot`          | Carga ubicación, medidas, rumbo del frente, retiros y desnivel. Solo lo que cambia                        |
 | `set_surroundings` | Terrenos vecinos más altos o más bajos y sus muros, lado por lado. Repetirla corrige; `null` saca el lado |
+| `set_lawn`         | Pasto en todo el lote, con hueco en las piletas                                                           |
 | `add_pool`         | Pileta enterrada. Avisa si no entra en el lote                                                            |
 | `sun_position`     | Dónde estaba el sol en una fecha y hora: con la sombra de una foto se deduce la orientación               |
 | `analyze_sun`      | Horas de sol en invierno, equinoccio y verano, por lado y por zona libre del lote, con consejos y límites |
