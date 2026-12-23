@@ -1,4 +1,4 @@
-export { Button } from './button'
+export { Button, ButtonLink } from './button'
 export { cn } from './cn'
 export { GlassPanel } from './glass-panel'
 export { LearnCard } from './learn-card'
