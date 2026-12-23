@@ -10,6 +10,8 @@
   solo lo que Pascal no tiene: `get_lot`, `set_lot` y `analyze_sun`.
 - **Una sola lógica para la persona y la IA.** El panel y la herramienta llaman a la misma función de `packages/scene`.
 - **Avisos por Server-Sent Events.** El servidor manda solo el número de versión; el editor trae la escena si es más nueva.
+- **Una escena por conexión.** Cada sesión trabaja en una escena separada de Pascal (`openDetachedScene`): dos IA en dos
+  proyectos no se mezclan.
 - **Conflictos.** Cada guardado lleva la versión que conocía. La IA relee la escena antes de cada herramienta. Si aun así
   chocan, queda la versión guardada primero y el editor la muestra.
 - **Solo local.** `/api/mcp` rechaza un `Host` u `Origin` que no sea de esta computadora (DNS rebinding).

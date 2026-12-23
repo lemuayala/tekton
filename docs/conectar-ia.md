@@ -53,6 +53,8 @@ El id es lo que sigue a `/proyecto/` en la dirección del navegador.
 | **Vecinos, árboles y cerros altos** | Altura aproximada y de qué lado están                                                   | Sombras                       |
 | **Retiros**                         | Obras Particulares de tu municipio                                                      | Dónde se puede construir      |
 
+WhatsApp les borra a las fotos la ubicación y la orientación. Mandalas como _documento_ o pasalas por cable o por la nube.
+
 Una foto sola no da medidas confiables: la IA tiene que usar tus cotas y avisarte cuando estima.
 
 Los proyectos se guardan en tu computadora, pero lo que le mandás a una IA (fotos y ubicación incluidas) lo recibe su

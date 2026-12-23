@@ -35,3 +35,5 @@ rioplatense. Modo oscuro primero.
 - Pascal exporta IFC aunque su README diga que solo importa.
 - El CI no tiene placa de video: a 1440×900 dibujaba 0,6 cuadros por segundo y Pascal no atendía el mouse. Más plazo no lo
   arregla; menos píxeles y sin sombras sí (`lightScene` en `e2e/playwright.config.ts`).
+- `new SceneBridge()` usa la escena del editor, que es una por proceso: en el servidor mezclaba proyectos. Usar siempre
+  `createIsolatedBridge()` (`packages/storage`). Por eso `@pascal-app/core` es externo en `next.config.ts`: una sola copia.
