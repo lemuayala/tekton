@@ -4,6 +4,8 @@ import { join } from 'node:path'
 import { defineConfig, devices } from '@playwright/test'
 
 const PORT = 3101
+/** Una IA simulada: las pruebas nunca llaman a Claude ni gastan. */
+const CLAUDE_PORT = 3102
 const isCI = Boolean(process.env.CI)
 
 // Playwright vuelve a leer este archivo en cada worker: la carpeta se crea una sola vez y se hereda por entorno.
@@ -59,11 +61,21 @@ export default defineConfig({
       },
     },
   ],
-  webServer: {
-    command: `node node_modules/next/dist/bin/next start --port ${PORT}`,
-    cwd: '../apps/web',
-    url: `http://localhost:${PORT}`,
-    env: { TEKTON_DATA_DIR: process.env.TEKTON_DATA_DIR },
-    reuseExistingServer: false,
-  },
+  webServer: [
+    {
+      command: `node ../packages/assistant/testing/fake-claude.ts ${CLAUDE_PORT}`,
+      url: `http://127.0.0.1:${CLAUDE_PORT}`,
+      reuseExistingServer: false,
+    },
+    {
+      command: `node node_modules/next/dist/bin/next start --port ${PORT}`,
+      cwd: '../apps/web',
+      url: `http://localhost:${PORT}`,
+      env: {
+        TEKTON_DATA_DIR: process.env.TEKTON_DATA_DIR,
+        TEKTON_CLAUDE_URL: `http://127.0.0.1:${CLAUDE_PORT}`,
+      },
+      reuseExistingServer: false,
+    },
+  ],
 })

@@ -8,8 +8,10 @@ import {
   type SceneGraph,
 } from '@pascal-app/editor'
 import { type ReactNode, useCallback, useEffect, useRef } from 'react'
+import { ChatProvider } from './chat/use-chat'
 import { EDITOR_LOCALE } from './i18n/register'
 import { onPanelOpened, openPanel, type PanelId } from './panels'
+import { ProjectProvider } from './project-context'
 import { SIDEBAR_TABS } from './sidebar-tabs'
 
 export type { SaveStatus, SceneGraph }
@@ -74,17 +76,21 @@ export function PascalEditor({
 
   return (
     <div className="dark h-full w-full">
-      <Editor
-        locale={EDITOR_LOCALE}
-        layoutVersion="v2"
-        sidebarTabs={SIDEBAR_TABS}
-        projectId={projectId}
-        guardAgainstSceneWipe
-        onLoad={load}
-        onSave={saveOwnChanges}
-        onSaveStatusChange={onSaveStatusChange}
-        navbarSlot={navbarSlot}
-      />
+      <ProjectProvider value={projectId}>
+        <ChatProvider projectId={projectId}>
+          <Editor
+            locale={EDITOR_LOCALE}
+            layoutVersion="v2"
+            sidebarTabs={SIDEBAR_TABS}
+            projectId={projectId}
+            guardAgainstSceneWipe
+            onLoad={load}
+            onSave={saveOwnChanges}
+            onSaveStatusChange={onSaveStatusChange}
+            navbarSlot={navbarSlot}
+          />
+        </ChatProvider>
+      </ProjectProvider>
     </div>
   )
 }

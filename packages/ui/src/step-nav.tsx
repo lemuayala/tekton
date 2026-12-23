@@ -17,7 +17,7 @@ interface StepNavProps {
   ) => ReactNode
 }
 
-/** Navegación de los cuatro pasos (Mi lote → Sol y terreno → Diseñar → Llevar al arquitecto). */
+/** Navegación entre los pasos del proyecto. */
 export function StepNav({ steps, current, renderLink }: StepNavProps) {
   return (
     <nav

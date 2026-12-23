@@ -3,7 +3,12 @@
 Tekton le abre su motor 3D a una IA con [MCP](https://modelcontextprotocol.io). Vos le hablás a la IA, ella construye y
 el cambio aparece en el editor que tenés abierto, sin recargar. No hace falta una clave de API: usás la IA que ya tenés.
 
+¿Preferís no conectar nada? El paso **Tu IA** trae un chat con Claude. Ese sí pide una clave de API y se paga por uso
+([cómo está hecho](adr/0005-chat-con-clave-propia.md)).
+
 ## 1. Conectar
+
+En la app, **Tu IA → Usar la IA que ya tenés** tiene todo esto listo para copiar, con pedidos para tu proyecto.
 
 Con la app andando (`corepack pnpm dev`), el servidor está en `http://localhost:3100/api/mcp`.
 
@@ -67,15 +72,25 @@ proveedor.
 
 > Te paso el plano de lo que ya está construido. Dibujalo con las cotas escritas y decime qué tuviste que estimar.
 
+> Leé la guía de Tekton y dibujá mi lote con estas fotos, el croquis y la captura del mapa. Mide 15 × 20. Al final decime
+> qué estimaste y qué te falta saber.
+
+El primer dibujo es un borrador. Después se corrige hablando: "la pileta va 2 metros más atrás", "ese muro es de piedra".
+
 ## Herramientas
 
 Las de Tekton:
 
-| Herramienta   | Qué hace                                                                                                  |
-| ------------- | --------------------------------------------------------------------------------------------------------- |
-| `get_lot`     | Lee el lote. En `missing` dice qué falta cargar                                                           |
-| `set_lot`     | Carga ubicación, medidas, rumbo del frente, retiros y desnivel. Solo lo que cambia                        |
-| `analyze_sun` | Horas de sol en invierno, equinoccio y verano, por lado y por zona libre del lote, con consejos y límites |
+| Herramienta        | Qué hace                                                                                                  |
+| ------------------ | --------------------------------------------------------------------------------------------------------- |
+| `get_guide`        | Cómo pasar fotos, croquis y mapa al 3D: orientar, medir, orden de trabajo y qué preguntar                 |
+| `get_lot`          | Lee el lote. En `missing` dice qué falta cargar                                                           |
+| `set_lot`          | Carga ubicación, medidas, rumbo del frente, retiros y desnivel. Solo lo que cambia                        |
+| `set_surroundings` | Terrenos vecinos más altos o más bajos y sus muros, lado por lado. Repetirla corrige; `null` saca el lado |
+| `set_lawn`         | Pasto en todo el lote, con hueco en las piletas                                                           |
+| `add_pool`         | Pileta enterrada. Avisa si no entra en el lote                                                            |
+| `sun_position`     | Dónde estaba el sol en una fecha y hora: con la sombra de una foto se deduce la orientación               |
+| `analyze_sun`      | Horas de sol en invierno, equinoccio y verano, por lado y por zona libre del lote, con consejos y límites |
 
 Las de Pascal que más se usan (la lista completa, unas 90, sale con `node scripts/mcp.mjs`):
 
@@ -108,6 +123,9 @@ la [ADR 0004](adr/0004-ia-por-mcp-y-escena-en-vivo.md).
 - Primero `load_scene`: sin un proyecto cargado, los cambios no se ven en tu casa. Cada conexión es una sesión aparte.
 - Si la persona y la IA cambian algo en el mismo instante, queda lo que se guardó primero. Esperá a que la IA termine antes de
   editar.
+- La IA tiene que poder ver imágenes. Un modelo chico se equivoca más al medir en fotos: dale las cotas escritas.
+- Funciona con programas instalados en esta computadora. Un chat en la web no llega a `localhost`.
+- Las vigas se ven de madera o acero: Pascal no permite pintarlas.
 - `analyze_sun` supone cielo despejado y suelo plano. Cuenta la sombra de muros y cercos dibujados; no la de techos, árboles,
   cerros ni vecinos sin dibujar.
 - `photo_to_scene`, `analyze_floorplan_image` y `analyze_room_photo` necesitan un programa con _MCP sampling_; si no lo tiene,

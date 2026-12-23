@@ -1,6 +1,6 @@
 import { showSidebarPanel, useEditor } from '@pascal-app/editor'
 
-export type PanelId = 'lote' | 'site' | 'build' | 'paint' | 'items' | 'sol' | 'llevar' | 'settings'
+export type PanelId = 'lote' | 'site' | 'build' | 'paint' | 'items' | 'sol' | 'ia' | 'llevar' | 'settings'
 
 /** Abre un panel del editor (y despliega la barra lateral si estaba cerrada). */
 export function openPanel(id: PanelId): void {

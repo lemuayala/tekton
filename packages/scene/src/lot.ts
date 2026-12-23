@@ -2,7 +2,7 @@ import { createTerrainField, encodeTerrainField } from '@pascal-app/core'
 import { type GeoPoint, GeoPoint as GeoPointSchema } from '@tekton/domain'
 import { z } from 'zod'
 import { isPoint, type SceneNodeLike } from './nodes'
-import { dot, edgeAt, mod360, planAngleDeg, type Ring, signedArea } from './plan'
+import { dot, edgeAt, mod360, planAngleDeg, type Ring, signedArea, straighten } from './plan'
 
 const RAD = Math.PI / 180
 const metres = z.number().positive().max(500)
@@ -13,6 +13,12 @@ const slope = z.number().min(-50).max(50)
 export const LotChange = z
   .object({
     location: GeoPointSchema.optional().describe('Latitud y longitud en grados decimales (WGS84).'),
+    place: z
+      .string()
+      .trim()
+      .max(160)
+      .optional()
+      .describe('Dónde queda, en palabras: barrio o localidad, municipio, provincia y país.'),
     frontageM: metres
       .optional()
       .describe('Frente del lote en metros (lado de la calle). Va junto con depthM.'),
@@ -58,6 +64,7 @@ export type LotChange = z.infer<typeof LotChange>
 
 export interface LotState {
   location: GeoPoint | null
+  place: string
   frontageM: number
   depthM: number
   areaM2: number
@@ -91,6 +98,11 @@ function locationOf(site: SceneNodeLike): GeoPoint | null {
   return parsed.success ? { lat: parsed.data.lat, lng: parsed.data.lng } : null
 }
 
+function placeOf(site: SceneNodeLike): string {
+  const address = (site.dossier as { address?: { formatted?: unknown } } | undefined)?.address
+  return typeof address?.formatted === 'string' ? address.formatted : ''
+}
+
 const number = (value: unknown): number => (typeof value === 'number' && Number.isFinite(value) ? value : 0)
 
 /** Cuánto avanza el lote desde el frente hacia el fondo. */
@@ -102,9 +114,12 @@ function depthFrom(ring: Ring, frontEdge: number): number {
 
 /** Lee el lote del nodo `site` de Pascal. */
 export function readLot(site: SceneNodeLike): LotState {
-  const polygon = ringOf(site)
+  const drawn = ringOf(site)
   const stored = site.frontEdge
-  const frontEdge = typeof stored === 'number' && stored < polygon.length ? stored : 0
+  const { ring: polygon, frontEdge } = straighten(
+    drawn,
+    typeof stored === 'number' && stored < drawn.length ? stored : 0,
+  )
   const edge = edgeAt(polygon, frontEdge)
   const frontageM = edge?.lengthM ?? 0
   const depthM = depthFrom(polygon, frontEdge)
@@ -114,6 +129,7 @@ export function readLot(site: SceneNodeLike): LotState {
   const tekton = (site.metadata as { tekton?: { slope?: Record<string, unknown> } } | undefined)?.tekton
   return {
     location: locationOf(site),
+    place: placeOf(site),
     frontageM,
     depthM,
     areaM2,
@@ -184,7 +200,6 @@ export function lotPatch(site: SceneNodeLike, input: LotChange, now = new Date()
   const reshaped = ring !== current.polygon
   if (reshaped) {
     frontEdge = 0
-    patch.polygon = { type: 'polygon', points: ring }
   }
 
   // Al cambiar la forma, el frente tiene que seguir mirando al mismo rumbo.
@@ -194,16 +209,21 @@ export function lotPatch(site: SceneNodeLike, input: LotChange, now = new Date()
   if (bearing !== undefined && edge) {
     patch.northRotation = mod360(planAngleDeg(edge.outward) - bearing) * RAD
   }
-  if (bearing !== undefined || reshaped) patch.frontEdge = frontEdge
+  if (bearing !== undefined || reshaped) {
+    // Van juntos: el número de lado solo vale para esta lista de esquinas.
+    patch.frontEdge = frontEdge
+    patch.polygon = { type: 'polygon', points: ring }
+  }
 
-  if (change.location) {
+  if (change.location || change.place !== undefined) {
     patch.dossier = {
       ...((site.dossier as object | undefined) ?? { sections: {} }),
       provider: 'tekton',
       asOf: now.toISOString(),
-      point: { ...change.location, source: 'manual' },
+      ...(change.location ? { point: { ...change.location, source: 'manual' } } : {}),
+      ...(change.place === undefined ? {} : { address: { formatted: change.place } }),
     }
-    if (site.parcel) patch.parcel = undefined
+    if (change.location && site.parcel) patch.parcel = undefined
   }
   if (change.setbacks) {
     patch.setbacks = change.setbacks

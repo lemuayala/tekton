@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
     '@pascal-app/viewer',
     '@pascal-app/editor',
     '@pascal-app/nodes',
+    '@tekton/assistant',
     '@tekton/domain',
     '@tekton/mcp',
     '@tekton/pascal-host',

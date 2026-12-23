@@ -5,7 +5,7 @@ import { readLot } from '@tekton/scene'
 import { Button, LearnCard } from '@tekton/ui'
 import { useId, useState } from 'react'
 import { NumberField, PanelBody, Section } from './fields'
-import { changeLot, useSite } from './use-site'
+import { changeLot, setLawn, useHasLawn, useSite } from './use-site'
 
 const COMPASS = [
   ['N', 0],
@@ -82,9 +82,47 @@ function LocationField({ value }: { value: GeoPoint | null }) {
   )
 }
 
+/** El nombre del lugar no sale solo de las coordenadas: para eso habría que mandárselas a otro servicio. */
+function PlaceField({ place, location }: { place: string; location: GeoPoint | null }) {
+  const id = useId()
+  return (
+    <div className="flex flex-col gap-2">
+      <label htmlFor={id} className="text-xs text-tk-text-2">
+        Localidad, municipio y provincia
+      </label>
+      <input
+        key={place}
+        id={id}
+        defaultValue={place}
+        maxLength={160}
+        placeholder="Los Perales, San Salvador de Jujuy, Jujuy"
+        onBlur={(e) => {
+          const next = e.target.value.trim()
+          if (next !== place) changeLot({ place: next })
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') e.currentTarget.blur()
+        }}
+        className="h-9 rounded-lg border border-tk-line bg-tk-inset px-3 text-sm placeholder:text-tk-dim focus:outline-2 focus:outline-tk-link"
+      />
+      {location ? (
+        <a
+          href={`https://www.openstreetmap.org/?mlat=${location.lat}&mlon=${location.lng}#map=18/${location.lat}/${location.lng}`}
+          target="_blank"
+          rel="noreferrer"
+          className="text-xs text-tk-link underline"
+        >
+          Ver el punto en el mapa, para comprobar que es tu lote
+        </a>
+      ) : null}
+    </div>
+  )
+}
+
 /** Panel "Mi lote": los datos del terreno, sobre la misma escena donde se dibuja la casa. */
 export function LotPanel() {
   const site = useSite()
+  const lawn = useHasLawn()
   if (!site) return null
   const lot = readLot(site)
   const { frontageM, depthM, setbacks, slope } = lot
@@ -92,6 +130,7 @@ export function LotPanel() {
   return (
     <PanelBody>
       <LocationField value={lot.location} />
+      <PlaceField place={lot.place} location={lot.location} />
 
       <Section title="Medidas">
         <div className="grid grid-cols-2 gap-3">
@@ -118,6 +157,18 @@ export function LotPanel() {
             ? ''
             : ' El lote es irregular: si cambiás el frente o el fondo, pasa a ser un rectángulo.'}
         </p>
+      </Section>
+
+      <Section title="Suelo">
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={lawn}
+            onChange={(e) => setLawn(e.target.checked)}
+            className="size-4 accent-tk-accent"
+          />
+          Pasto en todo el lote
+        </label>
       </Section>
 
       <Section title="¿Hacia dónde mira el frente?">
