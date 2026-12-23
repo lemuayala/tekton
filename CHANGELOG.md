@@ -9,6 +9,8 @@
 - "Sol": horas de sol por lado y por zona libre en invierno, equinoccio y verano, con consejos.
 - "Llevar al arquitecto": planta en PDF, modelo IFC y maqueta GLB.
 - Una IA puede conectarse por MCP y construir en la casa abierta ([guía](docs/conectar-ia.md)).
+- La IA recibe una guía para dibujar un lote desde fotos, croquis y mapa, y acciones para vecinos con desnivel, pileta y
+  posición del sol.
 
 ### M0 · Cimientos
 

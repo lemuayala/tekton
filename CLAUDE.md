@@ -15,6 +15,10 @@ rioplatense. Modo oscuro primero.
 
 - Capas en `docs/adr/0002`. `domain` es puro. Solo `packages/pascal-host` importa `@pascal-app/editor`.
 - Lo que cambia el lote o calcula el sol va en `packages/scene`: lo usan el panel y la herramienta MCP.
+- Lo que una IA conectada debe saber para relevar un lote va en `packages/mcp/src/guide.ts` (herramienta y prompt), sin datos
+  de personas reales. El servidor de desarrollo no recarga `packages/mcp` ni `packages/scene` para el MCP: reiniciarlo.
+- Pascal apoya un muro sobre toda losa que toque, y estira 6 cm las losas hacia los muros: un terreno dibujado junto a un
+  muro va a 8 cm (`WALL_GAP_M` en `surroundings.ts`), o el muro y los techos suben con él.
 - Versiones exactas, alineadas con las que usa Pascal (`three` 0.187.0, no 0.188). Dependencia nueva: justificarla.
 - Nunca copiar al repo íconos, texturas, modelos ni sonidos de Pascal: no tienen licencia (ADR 0001).
 - `es.generated.json` no se edita a mano: el vocabulario se corrige en `src/i18n/es-ar.ts` y se corre `pnpm i18n`.
