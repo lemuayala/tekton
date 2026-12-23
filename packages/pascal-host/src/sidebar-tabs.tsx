@@ -2,6 +2,7 @@
 
 import { ItemsPanel, MaterialPaintPanel, type SidebarTab, useEditor } from '@pascal-app/editor'
 import {
+  Bot,
   Hammer,
   LandPlot,
   Layers,
@@ -13,6 +14,7 @@ import {
   Sun,
 } from 'lucide-react'
 import { type ComponentType, useEffect } from 'react'
+import { AiPanel } from './ai-panel'
 import { BuildPanel } from './build-panel'
 import { ExportPanel } from './export-panel'
 import { LotPanel } from './lot-panel'
@@ -65,6 +67,7 @@ export const SIDEBAR_TABS = [
   tab('paint', 'Pintar', Palette, PaintPanel),
   tab('items', 'Objetos', Package, CatalogPanel),
   tab('sol', 'Sol', Sun, SunPanel),
+  tab('ia', 'Tu IA', Bot, AiPanel),
   tab('llevar', 'Llevar', Send, ExportPanel),
   tab('settings', 'Ajustes', Settings, BuiltIn),
 ]

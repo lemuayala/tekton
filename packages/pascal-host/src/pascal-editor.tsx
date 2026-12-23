@@ -10,6 +10,7 @@ import {
 import { type ReactNode, useCallback, useEffect, useRef } from 'react'
 import { EDITOR_LOCALE } from './i18n/register'
 import { onPanelOpened, openPanel, type PanelId } from './panels'
+import { ProjectProvider } from './project-context'
 import { SIDEBAR_TABS } from './sidebar-tabs'
 
 export type { SaveStatus, SceneGraph }
@@ -74,17 +75,19 @@ export function PascalEditor({
 
   return (
     <div className="dark h-full w-full">
-      <Editor
-        locale={EDITOR_LOCALE}
-        layoutVersion="v2"
-        sidebarTabs={SIDEBAR_TABS}
-        projectId={projectId}
-        guardAgainstSceneWipe
-        onLoad={load}
-        onSave={saveOwnChanges}
-        onSaveStatusChange={onSaveStatusChange}
-        navbarSlot={navbarSlot}
-      />
+      <ProjectProvider value={projectId}>
+        <Editor
+          locale={EDITOR_LOCALE}
+          layoutVersion="v2"
+          sidebarTabs={SIDEBAR_TABS}
+          projectId={projectId}
+          guardAgainstSceneWipe
+          onLoad={load}
+          onSave={saveOwnChanges}
+          onSaveStatusChange={onSaveStatusChange}
+          navbarSlot={navbarSlot}
+        />
+      </ProjectProvider>
     </div>
   )
 }

@@ -4,7 +4,7 @@ import { panelOf, parseStep, projectSteps, stepOf } from './steps'
 describe('pasos', () => {
   it('van en el orden del recorrido y todos quedan en la misma página', () => {
     const steps = projectSteps('abc')
-    expect(steps.map((s) => s.id)).toEqual(['lote', 'disenar', 'sol', 'llevar'])
+    expect(steps.map((s) => s.id)).toEqual(['lote', 'disenar', 'sol', 'ia', 'llevar'])
     for (const step of steps) expect(step.href.split('?')[0]).toBe('/proyecto/abc')
   })
 

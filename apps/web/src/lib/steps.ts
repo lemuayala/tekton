@@ -1,13 +1,14 @@
 import type { PanelId } from '@tekton/pascal-host'
 import type { Step } from '@tekton/ui'
 
-export type StepId = 'lote' | 'disenar' | 'sol' | 'llevar'
+export type StepId = 'lote' | 'disenar' | 'sol' | 'ia' | 'llevar'
 
 /** Cada paso es un panel sobre la misma escena 3D: cambiar de paso nunca saca al dueño de su casa. */
 const STEP_PANELS: Readonly<Record<StepId, PanelId>> = {
   lote: 'lote',
   disenar: 'build',
   sol: 'sol',
+  ia: 'ia',
   llevar: 'llevar',
 }
 
@@ -15,6 +16,7 @@ const LABELS: Readonly<Record<StepId, string>> = {
   lote: 'Mi lote',
   disenar: 'Diseñar',
   sol: 'Sol',
+  ia: 'Tu IA',
   llevar: 'Llevar al arquitecto',
 }
 
@@ -35,7 +37,7 @@ export function parseStep(value: unknown): StepId {
 export const stepHref = (projectId: string, step: StepId): string =>
   step === 'disenar' ? `/proyecto/${projectId}` : `/proyecto/${projectId}?paso=${step}`
 
-/** Los cuatro pasos del recorrido, en orden. */
+/** Los pasos del recorrido, en orden. */
 export function projectSteps(projectId: string): readonly (Step & { id: StepId })[] {
   return STEP_IDS.map((id) => ({ id, label: LABELS[id], href: stepHref(projectId, id) }))
 }
