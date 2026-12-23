@@ -32,14 +32,15 @@ const sceneCursor = (page: Page) => page.locator('img[src="/icons/room.webp"]:no
 /**
  * Lleva el puntero a un punto de la escena y espera el cursor de la grilla. Pascal ignora el puntero mientras la cámara
  * se mueve (el encuadre inicial, por ejemplo) y sin placa de video eso tarda segundos: el cursor avisa que ya terminó.
+ * Los plazos son largos por el CI: dos núcleos dibujando el 3D por software responden de a ratos.
  */
 async function hoverScene(page: Page, x: number, y: number): Promise<void> {
   await expect(async () => {
     await page.mouse.move(x - 6, y)
     await page.mouse.move(x, y, { steps: 3 })
-    const cursor = await sceneCursor(page).boundingBox({ timeout: 500 })
+    const cursor = await sceneCursor(page).boundingBox({ timeout: 3_000 })
     expect(Math.abs((cursor?.x ?? 0) + (cursor?.width ?? 0) / 2 - x)).toBeLessThan(60)
-  }).toPass({ timeout: 25_000 })
+  }).toPass({ timeout: 90_000 })
 }
 
 test('dibujo un ambiente, se guarda solo y sigue ahí al recargar', async ({ page }) => {
@@ -70,7 +71,7 @@ test('dibujo un ambiente, se guarda solo y sigue ahí al recargar', async ({ pag
     await page.mouse.click(x, y)
   }
 
-  await expect.poll(() => countWalls(page, id), { timeout: 20_000 }).toBeGreaterThanOrEqual(4)
+  await expect.poll(() => countWalls(page, id), { timeout: 60_000 }).toBeGreaterThanOrEqual(4)
   await expect(page.getByTestId('save-state')).toHaveText('Guardado')
 
   const walls = await countWalls(page, id)

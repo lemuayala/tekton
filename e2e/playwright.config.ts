@@ -12,11 +12,12 @@ process.env.TEKTON_DATA_DIR ??= mkdtempSync(join(tmpdir(), 'tekton-e2e-'))
 /** Corre contra el build de producción (`pnpm build` antes) y con una base temporal: nunca toca proyectos reales. */
 export default defineConfig({
   testDir: './tests',
-  timeout: 60_000,
-  expect: { timeout: 15_000 },
+  timeout: isCI ? 240_000 : 90_000,
+  expect: { timeout: isCI ? 30_000 : 15_000 },
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
-  workers: 2,
+  // En CI no hay placa de video: dos escenas 3D a la vez se ahogan entre sí.
+  workers: isCI ? 1 : 2,
   reporter: isCI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: `http://localhost:${PORT}`,
