@@ -7,8 +7,9 @@ const PORT = 3101
 /** Una IA simulada: las pruebas nunca llaman a Claude ni gastan. */
 const CLAUDE_PORT = 3102
 /** La edición que se publica en internet (docs/adr/0006). */
-const WEB_PORT = 3103
+export const WEB_PORT = 3103
 const WEB_TESTS = ['web.spec.ts', 'portada.spec.ts']
+/** Corren aparte, en WebKit: `playwright.iphone.config.ts`. */
 const IPHONE_TESTS = ['iphone.spec.ts']
 const isCI = Boolean(process.env.CI)
 
@@ -42,6 +43,13 @@ const desktop = {
   launchOptions: { args: ['--enable-unsafe-swiftshader'] },
 }
 
+export const webEdition = {
+  command: `node --env-file=edition-web.env node_modules/next/dist/bin/next start --port ${WEB_PORT}`,
+  cwd: '../apps/web',
+  url: `http://localhost:${WEB_PORT}`,
+  reuseExistingServer: false,
+}
+
 /** Corre contra el build de producción (`pnpm build` antes) y con una base temporal: nunca toca proyectos reales. */
 export default defineConfig({
   testDir: './tests',
@@ -62,16 +70,6 @@ export default defineConfig({
   projects: [
     { name: 'escritorio', testIgnore: [...WEB_TESTS, ...IPHONE_TESTS], use: desktop },
     { name: 'web', testMatch: WEB_TESTS, use: { ...desktop, baseURL: `http://localhost:${WEB_PORT}` } },
-    // Solo en el CI: en local habría que bajar otro navegador.
-    ...(isCI
-      ? [
-          {
-            name: 'iphone',
-            testMatch: IPHONE_TESTS,
-            use: { ...devices['iPhone 15'], baseURL: `http://localhost:${WEB_PORT}` },
-          },
-        ]
-      : []),
   ],
   webServer: [
     {
@@ -89,11 +87,6 @@ export default defineConfig({
       },
       reuseExistingServer: false,
     },
-    {
-      command: `node --env-file=edition-web.env node_modules/next/dist/bin/next start --port ${WEB_PORT}`,
-      cwd: '../apps/web',
-      url: `http://localhost:${WEB_PORT}`,
-      reuseExistingServer: false,
-    },
+    webEdition,
   ],
 })
