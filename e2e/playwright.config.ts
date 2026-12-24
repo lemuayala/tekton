@@ -8,7 +8,7 @@ const PORT = 3101
 const CLAUDE_PORT = 3102
 /** La edición que se publica en internet (docs/adr/0006). */
 export const WEB_PORT = 3103
-const WEB_TESTS = ['web.spec.ts', 'portada.spec.ts']
+const WEB_TESTS = ['web.spec.ts', 'portada.spec.ts', 'recorrido.spec.ts']
 /** Corren aparte, en WebKit: `playwright.iphone.config.ts`. */
 const IPHONE_TESTS = ['iphone.spec.ts']
 const isCI = Boolean(process.env.CI)
