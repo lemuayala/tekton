@@ -13,8 +13,9 @@
   filter: blur(calc((1 - var(--k)) * 8px));
 }
 
+/* Apagadas se siguen leyendo: 0.45 deja un contraste mayor a 3 a 1. */
 .lit {
-  opacity: clamp(0.16, calc(var(--in, 1) * (var(--n) * 0.5 + 1) - var(--i) * 0.5), 1);
+  opacity: clamp(0.45, calc(var(--in, 1) * (var(--n) * 0.5 + 1) - var(--i) * 0.5), 1);
 }
 
 .rise {
