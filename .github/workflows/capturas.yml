@@ -1,0 +1,34 @@
+name: Capturas (temporal)
+on:
+  push:
+    branches: [prueba/giro]
+permissions:
+  contents: read
+concurrency:
+  group: capturas-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  capturas:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: { cual: [capturas giro] }
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @tekton/e2e exec playwright install --with-deps chromium
+      - run: pnpm --filter @tekton/web build
+      - run: pnpm --filter @tekton/web build:web
+      - run: pnpm --filter @tekton/e2e exec playwright test ${{ matrix.cual == 'portada.spec' && 'portada' || format('-g "{0}"', matrix.cual) }} --project=web --retries=0 --reporter=list
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ${{ matrix.cual }}
+          path: |
+            e2e/capturas
+            e2e/test-results
+          retention-days: 2
