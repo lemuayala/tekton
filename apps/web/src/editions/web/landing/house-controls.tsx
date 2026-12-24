@@ -2,10 +2,9 @@
 
 import { cardinalName, facadeSunHours, seasonDate, sunDay } from '@tekton/domain'
 import type { View } from '@tekton/pascal-host/showcase'
-import { cn } from '@tekton/ui'
 import type { ReactNode } from 'react'
 import { HOURS, PLACE, VIEWS } from './house'
-import { Close, Minus, Plus, Sun, TurnLeft, TurnRight } from './icons'
+import { Minus, Plus, Reset, Sun, TurnLeft, TurnRight } from './icons'
 
 const BEARINGS = [0, 45, 90, 135, 180, 225, 270, 315]
 const SHORTEST_DAY = sunDay(PLACE, seasonDate('winter', PLACE.lat), 10)
@@ -25,8 +24,6 @@ function gallerySun(bearing: number): string {
 }
 
 interface HouseControlsProps {
-  className?: string | undefined
-  exploring: boolean
   minutes: number
   onMinutes: (minutes: number) => void
   bearing: number
@@ -34,13 +31,11 @@ interface HouseControlsProps {
   onView: (view: View) => void
   onTurn: (amount: number) => void
   onZoom: (factor: number) => void
-  onLeave: () => void
+  onReset: () => void
 }
 
 /** Los mandos de la casa en 3D. Todo lo que se hace arrastrando también se puede hacer con estos botones. */
 export function HouseControls({
-  className,
-  exploring,
   minutes,
   onMinutes,
   bearing,
@@ -48,15 +43,10 @@ export function HouseControls({
   onView,
   onTurn,
   onZoom,
-  onLeave,
+  onReset,
 }: HouseControlsProps) {
   return (
-    <fieldset
-      className={cn(
-        'pointer-events-auto flex w-full min-w-0 max-w-5xl flex-col gap-2 rounded-3xl border border-white/15 bg-tk-bg/85 p-3 backdrop-blur-xl',
-        className,
-      )}
-    >
+    <fieldset className="pointer-events-auto flex w-full min-w-0 max-w-5xl flex-col gap-2 rounded-3xl border border-white/15 bg-tk-bg/85 p-3 backdrop-blur-xl">
       <legend className="sr-only">Mirar la casa en 3D</legend>
       <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:gap-4">
         <div className="grid grid-cols-4 gap-1 rounded-full bg-tk-inset p-1">
@@ -119,19 +109,17 @@ export function HouseControls({
           </div>
         </div>
       </div>
-      {exploring ? (
-        <div className="flex min-h-6 items-center justify-between gap-3 px-2 text-[13px] text-tk-text-2">
-          <p aria-live="polite">{gallerySun(bearing)}</p>
-          <button
-            type="button"
-            onClick={onLeave}
-            className="flex min-h-8 shrink-0 items-center gap-1 rounded-full px-2 font-medium text-tk-link hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-tk-link"
-          >
-            <Close />
-            Volver
-          </button>
-        </div>
-      ) : null}
+      <div className="flex min-h-6 items-center justify-between gap-3 px-2 text-[13px] text-tk-text-2">
+        <p aria-live="polite">{gallerySun(bearing)}</p>
+        <button
+          type="button"
+          onClick={onReset}
+          className="flex min-h-8 shrink-0 items-center gap-1 rounded-full px-2 font-medium text-tk-link hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-tk-link"
+        >
+          <Reset />
+          Acomodar
+        </button>
+      </div>
     </fieldset>
   )
 }

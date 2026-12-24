@@ -1,118 +1,98 @@
 import { cn } from '@tekton/ui'
-import type { ReactNode } from 'react'
-import { APP_SHOT, QUESTIONS, REPOSITORY, type Shot, STEPS, srcSet, WIDTH } from './content'
+import type { CSSProperties, ReactNode } from 'react'
+import { APP_SHOT, QUESTIONS, REPOSITORY, STATEMENT, WIDTH } from './content'
+import { FilmHero } from './film/film'
 import { Header } from './header'
-import { Hero } from './hero'
-import styles from './landing.module.css'
+import styles from './motion.module.css'
+import { Reveal, Words } from './reveal'
+import { Screenshot } from './screenshot'
+import { Steps } from './steps'
 
-const TITLE = 'text-balance text-3xl font-semibold tracking-tight md:text-5xl'
+const TITLE = 'text-balance text-4xl font-semibold leading-[1.05] tracking-[-0.03em] md:text-6xl'
 
 /** Portada de la edición web. `children` es el lugar donde se empieza o se retoma una casa. */
 export function Landing({ children }: { children: ReactNode }) {
   return (
-    <>
+    // El `body` mide una pantalla: sin esta caja, la barra de arriba se despegaría al pasar la primera.
+    <div>
       <Header />
       <main>
-        <Hero />
-        <section aria-label="Tekton por dentro" className={cn(WIDTH, 'pt-10 md:pt-16')}>
-          <Screenshot {...APP_SHOT} sizes="(min-width: 1280px) 1216px, (min-width: 768px) 100vw, 160vw" />
-        </section>
-        <Steps />
+        <FilmHero />
+        <Glimpse />
+        <HowItWorks />
         <Start>{children}</Start>
         <Questions />
       </main>
       <Footer />
-    </>
-  )
-}
-
-function Screenshot({ photo, alt, sizes }: Shot & { sizes: string }) {
-  return (
-    <div
-      className={cn(
-        styles.rise,
-        'overflow-hidden rounded-xl border border-white/15 bg-tk-bg shadow-[0_40px_120px_-30px_rgb(249_115_22/0.28)] md:rounded-2xl',
-      )}
-    >
-      {/* En el celular, solo la parte 3D: la pantalla entera quedaría ilegible. */}
-      {/* biome-ignore lint/performance/noImgElement: el optimizador está apagado (docs/portada.md); los tamaños ya vienen hechos. */}
-      <img
-        src={photo[1].src}
-        srcSet={srcSet(photo)}
-        sizes={sizes}
-        width={photo[1].width}
-        height={photo[1].height}
-        alt={alt}
-        loading="lazy"
-        decoding="async"
-        className="aspect-square w-full object-cover object-right md:aspect-[16/10]"
-      />
     </div>
   )
 }
 
-function Steps() {
+function Glimpse() {
+  return (
+    <section aria-label="Tekton por dentro" className="overflow-hidden pt-28 md:pt-44">
+      <div className={cn(WIDTH, 'flex flex-col gap-16 md:gap-24')}>
+        <Reveal>
+          <p className="max-w-5xl text-pretty text-3xl font-semibold leading-[1.12] tracking-[-0.03em] md:text-6xl">
+            <Words how="light" accentFrom={15}>
+              {STATEMENT}
+            </Words>
+          </p>
+        </Reveal>
+        <Reveal>
+          <Screenshot
+            {...APP_SHOT}
+            className={styles.stand}
+            sizes="(min-width: 1280px) 1216px, (min-width: 768px) 100vw, 160vw"
+          />
+        </Reveal>
+      </div>
+    </section>
+  )
+}
+
+function HowItWorks() {
   return (
     <section
       id="como-funciona"
       aria-labelledby="como-funciona-titulo"
-      className={cn(WIDTH, 'flex scroll-mt-16 flex-col gap-20 py-24 md:gap-32 md:py-36')}
+      className="scroll-mt-16 pt-28 md:pt-44"
     >
-      <h2 id="como-funciona-titulo" className={cn(TITLE, 'max-w-3xl')}>
-        Del terreno vacío a una maqueta <span className="text-tk-link">que tu arquitecto entiende</span>
-      </h2>
-      <ol className="flex flex-col gap-20 md:gap-32">
-        {STEPS.map(({ title, text, points, photo, alt }, i) => (
-          <li
-            key={title}
-            className="grid items-center gap-8 lg:grid-cols-[1fr_2fr] lg:gap-14 lg:even:grid-cols-[2fr_1fr]"
-          >
-            <div className={cn('flex flex-col gap-4', i % 2 === 1 && 'lg:order-2')}>
-              <span aria-hidden className="font-mono text-sm text-tk-link">
-                {i + 1} / {STEPS.length}
-              </span>
-              <h3 className="text-balance text-2xl font-semibold tracking-tight md:text-3xl">{title}</h3>
-              <p className="text-pretty text-tk-text-2 md:text-lg">{text}</p>
-              <ul className="flex flex-col divide-y divide-white/10 border-y border-white/10 text-sm text-tk-text-2">
-                {points.map((point) => (
-                  <li key={point} className="py-2.5">
-                    {point}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className={cn(i % 2 === 1 && 'lg:order-1')}>
-              <Screenshot
-                photo={photo}
-                alt={alt}
-                sizes="(min-width: 1280px) 780px, (min-width: 768px) 100vw, 160vw"
-              />
-            </div>
-          </li>
-        ))}
-      </ol>
+      <Reveal className={WIDTH}>
+        <h2 id="como-funciona-titulo" className={cn(TITLE, 'max-w-4xl')}>
+          <Words accentFrom={6}>Del terreno vacío a una maqueta que tu arquitecto entiende</Words>
+        </h2>
+      </Reveal>
+      <Steps />
     </section>
   )
 }
 
 function Start({ children }: { children: ReactNode }) {
   return (
-    <section
-      id="empezar"
-      aria-labelledby="empezar-titulo"
-      className="scroll-mt-16 border-y border-white/10 bg-[radial-gradient(90%_120%_at_50%_120%,rgb(194_100_60/0.55)_0%,rgb(122_62_46/0.35)_35%,transparent_75%)]"
-    >
-      <div className={cn(WIDTH, 'grid items-center gap-10 py-20 md:py-28 lg:grid-cols-2 lg:gap-16')}>
-        <div className="flex flex-col gap-4">
-          <h2 id="empezar-titulo" className={TITLE}>
-            Ponele un nombre y empezá
-          </h2>
-          <p className="max-w-md text-pretty text-tk-text-2 md:text-lg">
-            Lo primero que vas a cargar es el terreno. Se diseña más cómodo desde una computadora.
-          </p>
+    <section id="empezar" aria-labelledby="empezar-titulo" className="scroll-mt-16 border-y border-white/10">
+      <Reveal className="relative overflow-hidden">
+        <div
+          aria-hidden
+          className={cn(
+            styles.dawn,
+            'absolute inset-0 bg-[radial-gradient(90%_120%_at_50%_120%,rgb(194_100_60/0.6)_0%,rgb(122_62_46/0.38)_35%,transparent_75%)]',
+          )}
+        />
+        <div
+          className={cn(WIDTH, 'relative grid items-center gap-10 py-24 md:py-36 lg:grid-cols-2 lg:gap-16')}
+        >
+          <div className="flex flex-col gap-4">
+            <h2 id="empezar-titulo" className={TITLE}>
+              <Words>Ponele un nombre y empezá</Words>
+            </h2>
+            <p className="max-w-md text-pretty text-tk-text-2 md:text-lg">
+              Lo primero que vas a cargar es el terreno. Se diseña más cómodo desde una computadora.
+            </p>
+          </div>
+          {children}
         </div>
-        {children}
-      </div>
+      </Reveal>
     </section>
   )
 }
@@ -124,17 +104,25 @@ function Questions() {
       aria-labelledby="preguntas-titulo"
       className={cn(WIDTH, 'grid scroll-mt-16 gap-10 py-24 md:py-32 lg:grid-cols-[1fr_2fr] lg:gap-14')}
     >
-      <h2 id="preguntas-titulo" className={TITLE}>
-        Preguntas
-      </h2>
-      <dl className="grid gap-x-12 gap-y-10 md:grid-cols-2">
-        {QUESTIONS.map(({ question, answer }) => (
-          <div key={question} className="flex flex-col gap-2">
-            <dt className="text-lg font-semibold">{question}</dt>
-            <dd className="text-pretty text-tk-text-2">{answer}</dd>
-          </div>
-        ))}
-      </dl>
+      <Reveal>
+        <h2 id="preguntas-titulo" className={TITLE}>
+          <Words>Preguntas</Words>
+        </h2>
+      </Reveal>
+      <Reveal>
+        <dl className="grid gap-x-12 gap-y-10 md:grid-cols-2">
+          {QUESTIONS.map(({ question, answer }, i) => (
+            <div
+              key={question}
+              className={cn(styles.rise, 'flex flex-col gap-2')}
+              style={{ '--i': i } as CSSProperties}
+            >
+              <dt className="text-lg font-semibold">{question}</dt>
+              <dd className="text-pretty text-tk-text-2">{answer}</dd>
+            </div>
+          ))}
+        </dl>
+      </Reveal>
     </section>
   )
 }

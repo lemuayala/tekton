@@ -18,15 +18,19 @@ function renderer(): string | null {
 export const canShow3d = (): boolean => renderer() !== null
 
 /**
- * El 3D baja varios megas y usa la placa de video: arranca solo en computadoras con placa, sin ahorro de datos y sin
- * pedido de menos movimiento. En el resto queda la foto y un botón.
+ * El 3D baja varios megas y usa la placa de video: llega solo, por atrás, donde hay placa y una conexión sin apuro. Con
+ * ahorro de datos, red lenta, poca memoria o pedido de menos movimiento quedan las fotos y un botón.
  */
-export function startsAlone(): boolean {
-  const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } }
+export function loadsAlone(): boolean {
+  const { connection, deviceMemory } = navigator as Navigator & {
+    connection?: { saveData?: boolean; effectiveType?: string }
+    deviceMemory?: number
+  }
   return (
-    window.matchMedia('(min-width: 1024px) and (pointer: fine) and (prefers-reduced-motion: no-preference)')
-      .matches &&
+    window.matchMedia('(prefers-reduced-motion: no-preference)').matches &&
     !connection?.saveData &&
+    (connection?.effectiveType ?? '4g') === '4g' &&
+    (deviceMemory ?? 4) >= 4 &&
     !SOFTWARE.test(renderer() ?? 'software')
   )
 }

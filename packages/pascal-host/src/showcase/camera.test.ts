@@ -4,6 +4,7 @@ import {
   closest,
   type Footprint,
   fitWidth,
+  layDown,
   lensOf,
   nearestYaw,
   settle,
@@ -88,5 +89,30 @@ describe('la cámara de la portada', () => {
     expect(lensOf(photo, 1000, 600, { top: 60, bottom: 200 }).tilt).toBeLessThan(0)
     // Al doble de tamaño, el mismo ángulo de visión.
     expect(lensOf(photo, 2000, 1200).fov).toBeCloseTo(lensOf(photo, 1000, 600).fov)
+  })
+})
+
+describe('layDown', () => {
+  /** Dónde cae un punto de la hoja, como lo calcula el navegador. */
+  const place = (transform: string, u: number, v: number) => {
+    const m = transform.slice(9, -1).split(',').map(Number)
+    const at = (row: number) => (m[row] ?? 0) * u + (m[row + 4] ?? 0) * v + (m[row + 12] ?? 0)
+    return [at(0) / at(3), at(1) / at(3)]
+  }
+  const sheet = { corner: [10, 0, 10], across: [-0.1, 0, 0], down: [0, 0, -0.1] } as const
+  const above = { pivot: [0, 0, 0], yaw: Math.PI, pitch: 1.5, distance: 25 } as const
+
+  it('pone el punto de giro en el centro de la pantalla', () => {
+    const [x, y] = place(layDown(sheet, above, { fov: 50, tilt: 0 }, 1200, 800), 100, 100)
+    expect(x).toBeCloseTo(600)
+    expect(y).toBeCloseTo(400)
+  })
+
+  it('desde arriba, con el norte arriba y a escala', () => {
+    const transform = layDown(sheet, above, { fov: 50, tilt: 0 }, 1200, 800)
+    const [x, y] = place(transform, 110, 100)
+    expect(x).toBeCloseTo(600 + 400 / Math.tan((25 * Math.PI) / 180) / 25, 0)
+    expect(y).toBeCloseTo(400)
+    expect(place(transform, 100, 110)[1]).toBeGreaterThan(400)
   })
 })
