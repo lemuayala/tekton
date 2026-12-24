@@ -1,7 +1,7 @@
-import { type AnyNodeDefinition, nodeRegistry, registerNode } from '@pascal-app/core'
 import { builtinPlugin } from '@pascal-app/nodes'
 import { configureViewer } from '@pascal-app/viewer'
 import { registerSpanish } from './i18n/register'
+import { registerNodes } from './nodes'
 
 let booting: Promise<void> | undefined
 
@@ -20,9 +20,6 @@ async function boot(): Promise<void> {
   // Los íconos de Pascal no tienen licencia para redistribuir: la app sirve los suyos con los mismos nombres.
   // Los modelos y texturas se bajan del CDN público de Pascal, que es lo que `configureViewer` hace por defecto.
   configureViewer({ iconsBaseUrl: '/icons' })
-  for (const def of builtinPlugin.nodes ?? []) {
-    const node = def as AnyNodeDefinition
-    if (!nodeRegistry.has(node.kind)) registerNode(node)
-  }
+  registerNodes('edit', builtinPlugin.nodes)
   await registerSpanish()
 }

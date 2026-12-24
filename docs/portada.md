@@ -2,7 +2,7 @@
 
 Son capturas reales de la app con una casa inventada. Nunca se usan casas, lotes ni fotos de personas reales.
 
-1. Correr la edición web en desarrollo y abrir [`casa-de-muestra.tekton.json`](portada/casa-de-muestra.tekton.json) con
+1. Correr la edición web en desarrollo y abrir [`casa-de-muestra.tekton.json`](../apps/web/src/editions/web/landing/casa-de-muestra.tekton.json) con
    "Abrir una copia".
 2. Ventana de 1440×900 al doble de resolución (2880×1800). Cerrar la ayuda de navegación.
 3. Elegir el paso, la hora y la vista. La del comienzo es a las 19:48, sin paneles y con el nivel "Techo" elegido.

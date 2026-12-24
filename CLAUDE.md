@@ -27,6 +27,10 @@ rioplatense. Modo oscuro primero.
 - Versiones exactas, alineadas con las que usa Pascal (`three` 0.187.0, no 0.188). Dependencia nueva: justificarla.
 - Nunca copiar al repo íconos, texturas, modelos ni sonidos de Pascal: no tienen licencia (ADR 0001).
 - `es.generated.json` no se edita a mano: el vocabulario se corrige en `src/i18n/es-ar.ts` y se corre `pnpm i18n`.
+- Commits y PR solo a nombre de Lemuel (`lemuayala`, lemuayala@gmail.com): sin una IA como autora ni coautora y sin líneas
+  de "generado con".
+- La portada dibuja con `@tekton/pascal-host/showcase` (ADR 0007), que no trae el editor: no importar desde ahí nada de
+  `@pascal-app/editor` ni de `@pascal-app/nodes` a secas, o la portada baja el editor entero.
 - Antes de cerrar un cambio: `pnpm verify` (Biome, tipos, pruebas, build y e2e).
 
 ## Lo aprendido

@@ -15,6 +15,11 @@ export const REPOSITORY = 'https://github.com/lemuayala/tekton'
 /** La misma foto, de menor a mayor ancho: el navegador baja la que necesita. */
 export type Photo = readonly [small: StaticImageData, large: StaticImageData]
 
+export const srcSet = (photo: Photo) => photo.map(({ src, width }) => `${src} ${width}w`).join(', ')
+
+/** El ancho de todas las secciones. */
+export const WIDTH = 'mx-auto w-full max-w-7xl px-5 md:px-8'
+
 export interface Shot {
   photo: Photo
   alt: string

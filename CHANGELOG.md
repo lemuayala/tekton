@@ -11,6 +11,7 @@
 - Una IA puede conectarse por MCP y construir en la casa abierta ([guía](docs/conectar-ia.md)).
 - Edición web para publicar en internet: cada casa queda solo en el navegador de quien la diseña.
 - Portada de la edición web (https://tekton-ar.vercel.app) con imágenes de la app y una casa de muestra.
+- La casa de la portada se ve en 3D: girarla, acercarse, cambiar la hora del sol, el frente del lote y la vista.
 - "Copia de Tekton": descargar una casa entera y abrirla en otro navegador o computadora.
 - Paso "Tu IA": chat con Claude dentro de Tekton, con fotos, usando tu propia clave.
 - También en "Tu IA": cómo conectar la IA que ya usás y pedidos listos para copiar.
