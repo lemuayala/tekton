@@ -175,6 +175,15 @@ export function Showcase(props: ShowcaseProps) {
     return () => observer.disconnect()
   }, [photo, cover])
 
+  // El teléfono puede quitarle la placa de video a la página: el lienzo queda negro y no vuelve solo.
+  useEffect(() => {
+    const element = frame.current
+    if (!element) return
+    const lost = () => latest.current.onFail()
+    element.addEventListener('webglcontextlost', lost, true)
+    return () => element.removeEventListener('webglcontextlost', lost, true)
+  }, [])
+
   useEffect(() => {
     const element = frame.current
     if (!element) return
@@ -260,6 +269,7 @@ export function Showcase(props: ShowcaseProps) {
               activity={activity}
               still={still}
               onReady={() => latest.current.onReady()}
+              onLost={() => latest.current.onFail()}
               onSettled={() => setAsleep(true)}
             />
           </Viewer>

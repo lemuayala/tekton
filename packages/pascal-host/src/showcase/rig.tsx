@@ -2,8 +2,9 @@
 
 import { pendingSceneBuildCount, useViewer } from '@pascal-app/viewer'
 import { useFrame, useThree } from '@react-three/fiber'
-import { type RefObject, useRef, useState } from 'react'
+import { type RefObject, useEffect, useRef, useState } from 'react'
 import { cameraPosition, type Lens, nearestYaw, type Take, type View, widen } from './camera'
+import { isDrawn } from './drawn'
 import { createStage } from './stage'
 
 /** Cuadros que tarda la luz en acomodarse a la hora (Pascal imita al ojo) después del último cambio. */
@@ -28,6 +29,12 @@ interface Camera {
   updateProjectionMatrix: () => void
 }
 
+/** Lo que se usa de quien dibuja. `lost` es una promesa que se cumple cuando se pierde la placa, con WebGPU. */
+interface Renderer {
+  domElement: HTMLCanvasElement
+  backend?: { device?: { lost?: Promise<unknown> } }
+}
+
 interface RigProps {
   /** El cuadro de la película en el que está la página, o el último si la persona ya mueve la casa. */
   take: RefObject<Take>
@@ -45,6 +52,8 @@ interface RigProps {
   activity: RefObject<number>
   still: boolean
   onReady: () => void
+  /** La placa de video dejó de atender a la página, o no dibujó la casa. */
+  onLost: () => void
   onSettled: () => void
 }
 
@@ -56,16 +65,40 @@ const near = (a: View, b: View) =>
 
 /** Lleva la cámara por la película o hacia donde la mueve la persona, y avisa cuando ya no queda nada por moverse. */
 export function Rig(props: RigProps) {
-  const { take, playing, rehearsal, built, goal, lens, photoLens, activity, still, onReady, onSettled } =
-    props
+  const {
+    take,
+    playing,
+    rehearsal,
+    built,
+    goal,
+    lens,
+    photoLens,
+    activity,
+    still,
+    onReady,
+    onLost,
+    onSettled,
+  } = props
   const camera = useThree((state) => state.camera) as unknown as Camera
+  const gl = useThree((state) => state.gl) as unknown as Renderer
   const [stage] = useState(createStage)
   const now = useRef<View>(take.current.view)
   const tilt = useRef<number | null>(null)
   /** La cámara ya está sobre la película: la sigue sin demora. */
   const onTrack = useRef(true)
-  const rehearsed = useRef({ seconds: 0, frames: 0, done: false })
+  const rehearsed = useRef({ seconds: 0, frames: 0, done: false, empty: false })
   const seen = useRef({ activity: -1, frames: 0, seconds: 0 })
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: una vez por placa; `onLost` siempre hace lo mismo.
+  useEffect(() => {
+    let mounted = true
+    gl.backend?.device?.lost?.then(() => {
+      if (mounted) onLost()
+    })
+    return () => {
+      mounted = false
+    }
+  }, [gl])
 
   const aim = (view: View, angle: number, fov: number) => {
     now.current = view
@@ -95,7 +128,8 @@ export function Rig(props: RigProps) {
       else if (built.current && shot) practice.frames += 1
       else if (built.current) {
         practice.done = true
-        onReady()
+        if (practice.empty) onLost()
+        else onReady()
       }
       film(built.current && practice.frames > 0 && shot ? shot : { ...take.current, stage: SEATED }, true)
       return
@@ -139,6 +173,14 @@ export function Rig(props: RigProps) {
     watch.seconds += delta
     if (watch.frames >= FRAMES_TO_SETTLE && watch.seconds >= SECONDS_TO_SETTLE) onSettled()
   }, -3)
+
+  // Después de dibujar la última toma del ensayo, que es la casa desde el jardín, y antes de mostrar nada.
+  useFrame(() => {
+    const practice = rehearsed.current
+    if (practice.done || practice.frames < rehearsal.length * REHEARSAL_FRAMES) return
+    practice.empty = !isDrawn(gl.domElement)
+    if (practice.empty) console.warn('[tekton] El navegador dibujó el cielo pero no la casa')
+  }, 10)
 
   return null
 }

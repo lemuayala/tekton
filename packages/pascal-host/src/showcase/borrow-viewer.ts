@@ -3,6 +3,9 @@ import { useViewer } from '@pascal-app/viewer'
 
 const NOWHERE = { getItem: () => null, setItem: () => {}, removeItem: () => {} }
 
+/** En un teléfono, sin los efectos que más memoria piden: la diferencia casi no se ve y el dibujo va más suelto. */
+const LIGHT = { renderQuality: 'low', renderQualityChoice: 'low' } as const
+
 /**
  * El visor de Pascal es uno solo por página y recuerda sus preferencias en el navegador. La portada lo pide prestado
  * con su propia vista y al irse lo deja como estaba: quien ya usa el editor no encuentra nada cambiado.
@@ -20,6 +23,7 @@ export function borrowViewer(): () => void {
     textures: true,
     weather: 'fair',
     skyLive: false,
+    ...(window.matchMedia('(pointer: coarse)').matches ? LIGHT : {}),
     showGrid: false,
     showZones: false,
     showMeasurements: false,
