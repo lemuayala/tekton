@@ -34,3 +34,56 @@ export function loadsAlone(): boolean {
     !SOFTWARE.test(renderer() ?? 'software')
   )
 }
+
+/** Espera a que el navegador quede libre. Safari y todo iPhone no tienen `requestIdleCallback`: ahí es una espera corta. */
+export function whenIdle(run: () => void): () => void {
+  if (typeof window.requestIdleCallback === 'function') {
+    const id = window.requestIdleCallback(run, { timeout: 3000 })
+    return () => window.cancelIdleCallback(id)
+  }
+  const id = window.setTimeout(run, 1200)
+  return () => window.clearTimeout(id)
+}
+
+const RUNNING = 'tekton-portada-3d'
+/** Pasado este tiempo se vuelve a probar: pudo ser algo del momento. */
+const TRUCE_MS = 24 * 60 * 60 * 1000
+
+/**
+ * Si el teléfono se queda sin memoria, cierra la página sin avisar. Mientras el 3D está a la vista queda anotado, y si la
+ * página vuelve a abrirse con la nota puesta es que se cayó: esa vez no carga solo.
+ */
+export function crashedBefore(): boolean {
+  try {
+    return Date.now() - Number(localStorage.getItem(RUNNING) ?? 0) < TRUCE_MS
+  } catch {
+    return false
+  }
+}
+
+/** Anota que el 3D está a la vista hasta que se oculte la página, se la deje o se llame a lo que devuelve. */
+export function noteRunning(): () => void {
+  const write = () => {
+    try {
+      if (document.visibilityState === 'visible') localStorage.setItem(RUNNING, String(Date.now()))
+      else localStorage.removeItem(RUNNING)
+    } catch {
+      // Sin almacenamiento no hay nota: la página anda igual.
+    }
+  }
+  const erase = () => {
+    try {
+      localStorage.removeItem(RUNNING)
+    } catch {
+      // Igual que arriba.
+    }
+  }
+  write()
+  document.addEventListener('visibilitychange', write)
+  window.addEventListener('pagehide', erase)
+  return () => {
+    document.removeEventListener('visibilitychange', write)
+    window.removeEventListener('pagehide', erase)
+    erase()
+  }
+}

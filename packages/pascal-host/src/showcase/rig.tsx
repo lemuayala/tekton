@@ -2,7 +2,7 @@
 
 import { pendingSceneBuildCount, useViewer } from '@pascal-app/viewer'
 import { useFrame, useThree } from '@react-three/fiber'
-import { type RefObject, useRef, useState } from 'react'
+import { type RefObject, useEffect, useRef, useState } from 'react'
 import { cameraPosition, type Lens, nearestYaw, type Take, type View, widen } from './camera'
 import { createStage } from './stage'
 
@@ -28,6 +28,11 @@ interface Camera {
   updateProjectionMatrix: () => void
 }
 
+/** Con WebGPU, la promesa que se cumple cuando se pierde la placa. */
+interface Renderer {
+  backend?: { device?: { lost?: Promise<unknown> } }
+}
+
 interface RigProps {
   /** El cuadro de la película en el que está la página, o el último si la persona ya mueve la casa. */
   take: RefObject<Take>
@@ -45,6 +50,8 @@ interface RigProps {
   activity: RefObject<number>
   still: boolean
   onReady: () => void
+  /** La placa de video dejó de atender a la página. */
+  onLost: () => void
   onSettled: () => void
 }
 
@@ -56,9 +63,22 @@ const near = (a: View, b: View) =>
 
 /** Lleva la cámara por la película o hacia donde la mueve la persona, y avisa cuando ya no queda nada por moverse. */
 export function Rig(props: RigProps) {
-  const { take, playing, rehearsal, built, goal, lens, photoLens, activity, still, onReady, onSettled } =
-    props
+  const {
+    take,
+    playing,
+    rehearsal,
+    built,
+    goal,
+    lens,
+    photoLens,
+    activity,
+    still,
+    onReady,
+    onLost,
+    onSettled,
+  } = props
   const camera = useThree((state) => state.camera) as unknown as Camera
+  const gl = useThree((state) => state.gl) as unknown as Renderer
   const [stage] = useState(createStage)
   const now = useRef<View>(take.current.view)
   const tilt = useRef<number | null>(null)
@@ -66,6 +86,17 @@ export function Rig(props: RigProps) {
   const onTrack = useRef(true)
   const rehearsed = useRef({ seconds: 0, frames: 0, done: false })
   const seen = useRef({ activity: -1, frames: 0, seconds: 0 })
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: una vez por placa; `onLost` siempre hace lo mismo.
+  useEffect(() => {
+    let mounted = true
+    gl.backend?.device?.lost?.then(() => {
+      if (mounted) onLost()
+    })
+    return () => {
+      mounted = false
+    }
+  }, [gl])
 
   const aim = (view: View, angle: number, fov: number) => {
     now.current = view

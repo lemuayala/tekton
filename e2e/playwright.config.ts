@@ -9,6 +9,7 @@ const CLAUDE_PORT = 3102
 /** La edición que se publica en internet (docs/adr/0006). */
 const WEB_PORT = 3103
 const WEB_TESTS = ['web.spec.ts', 'portada.spec.ts']
+const IPHONE_TESTS = ['iphone.spec.ts']
 const isCI = Boolean(process.env.CI)
 
 // Playwright vuelve a leer este archivo en cada worker: la carpeta se crea una sola vez y se hereda por entorno.
@@ -59,8 +60,18 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   projects: [
-    { name: 'escritorio', testIgnore: WEB_TESTS, use: desktop },
+    { name: 'escritorio', testIgnore: [...WEB_TESTS, ...IPHONE_TESTS], use: desktop },
     { name: 'web', testMatch: WEB_TESTS, use: { ...desktop, baseURL: `http://localhost:${WEB_PORT}` } },
+    // Solo en el CI: en local habría que bajar otro navegador.
+    ...(isCI
+      ? [
+          {
+            name: 'iphone',
+            testMatch: IPHONE_TESTS,
+            use: { ...devices['iPhone 15'], baseURL: `http://localhost:${WEB_PORT}` },
+          },
+        ]
+      : []),
   ],
   webServer: [
     {
