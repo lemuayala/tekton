@@ -132,3 +132,57 @@ export function cameraPosition({ pivot: [x, y, z], yaw, pitch, distance }: View)
   const flat = distance * Math.cos(pitch)
   return [x + flat * Math.sin(yaw), y + distance * Math.sin(pitch), z + flat * Math.cos(yaw)]
 }
+
+/** Un cuadro de la película: dónde está la cámara, qué hora es y qué partes de la casa están puestas. */
+export interface Take {
+  view: View
+  /** 1 mira como la foto, con la casa abajo y el cielo arriba; 0 mira derecho. */
+  photo: number
+  /** Más de 1 abre el lente: adentro de un ambiente, en una pantalla angosta. */
+  wide: number
+  minutes: number
+  stage: Stage
+}
+
+/** De 0 (la casa como está dibujada) a 1. */
+export interface Stage {
+  /** Las hojas de la puerta de la galería, abiertas. */
+  door: number
+  /** El techo, levantado hasta perderse de vista. */
+  roof: number
+  /** Sin muebles ni paredes: queda el terreno. */
+  empty: number
+}
+
+export const widen = (fov: number, wide: number): number =>
+  (Math.atan(Math.tan((fov * Math.PI) / 360) * wide) * 360) / Math.PI
+
+/** Un rectángulo apoyado en el terreno, en píxeles: dónde cae su esquina y hacia dónde van su ancho y su alto. */
+export interface Sheet {
+  corner: Point
+  across: Point
+  down: Point
+}
+
+/**
+ * La transformación CSS que acuesta una hoja sobre el terreno, vista por la misma cámara que dibuja la casa. Con esto el
+ * plano, que es una página común, calza sobre el 3D.
+ */
+export function layDown(sheet: Sheet, view: View, lens: Lens, width: number, height: number): string {
+  const eye = cameraPosition(view)
+  const pitch = lens.tilt - view.pitch
+  const [sy, cy, sp, cp] = [Math.sin(view.yaw), Math.cos(view.yaw), Math.sin(pitch), Math.cos(pitch)]
+  const right: Point = [cy, 0, -sy]
+  const up: Point = [sy * sp, cp, cy * sp]
+  const back: Point = [sy * cp, -sp, cy * cp]
+  const focal = height / 2 / Math.tan((lens.fov * Math.PI) / 360)
+  const dot = (a: Point, b: Point) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+  // Cada columna: un vector del mundo llevado a píxeles, con la profundidad como cuarta coordenada.
+  const column = (v: Point) => {
+    const depth = -dot(back, v)
+    return [(width / 2) * depth + focal * dot(right, v), (height / 2) * depth - focal * dot(up, v), 0, depth]
+  }
+  const { corner, across, down } = sheet
+  const from: Point = [corner[0] - eye[0], corner[1] - eye[1], corner[2] - eye[2]]
+  return `matrix3d(${[...column(across), ...column(down), 0, 0, 1, 0, ...column(from)].map((n) => n.toFixed(6)).join(',')})`
+}

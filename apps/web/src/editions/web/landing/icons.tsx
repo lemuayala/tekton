@@ -78,14 +78,23 @@ export const Minus = () => (
   </Line>
 )
 
-export const Close = () => (
-  <Line>
-    <path d="m6 6 12 12M18 6 6 18" />
-  </Line>
-)
-
 export const Menu = () => (
   <Line>
     <path d="M4 7h16M4 12h16M4 17h16" />
+  </Line>
+)
+
+export const ChevronDown = ({ className }: { className?: string | undefined }) => (
+  <span className={className}>
+    <Line>
+      <path d="m6 9 6 6 6-6" />
+    </Line>
+  </span>
+)
+
+export const Reset = () => (
+  <Line size={16}>
+    <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+    <path d="M3 3v5h5" />
   </Line>
 )

@@ -1,14 +1,23 @@
 'use client'
 
-import { pendingSceneBuildCount } from '@pascal-app/viewer'
+import { pendingSceneBuildCount, useViewer } from '@pascal-app/viewer'
 import { useFrame, useThree } from '@react-three/fiber'
-import { type RefObject, useRef } from 'react'
-import { cameraPosition, type Lens, nearestYaw, type View } from './camera'
+import { type RefObject, useRef, useState } from 'react'
+import { cameraPosition, type Lens, nearestYaw, type Take, type View, widen } from './camera'
+import { createStage } from './stage'
 
 /** Cuadros que tarda la luz en acomodarse a la hora (Pascal imita al ojo) después del último cambio. */
 const FRAMES_TO_SETTLE = 90
 const SECONDS_TO_SETTLE = 4
 const SPEED = 5
+/** Más apurada para volver a la película cuando la persona ya sigue bajando o subiendo. */
+const CATCH_UP_SPEED = 8
+/** Cada cuántos minutos se vuelve a calcular el cielo: menos no se nota y cuesta. */
+const SKY_STEP = 3
+/** Cuadros que se dibuja cada toma del ensayo, y cuánto se espera a que Pascal junte las paredes antes de moverlas. */
+const REHEARSAL_FRAMES = 2
+const REHEARSAL_WAIT_S = 0.6
+const SEATED = { door: 0, roof: 0, empty: 0 }
 
 /** Lo que se usa de la cámara de Three.js. */
 interface Camera {
@@ -20,8 +29,14 @@ interface Camera {
 }
 
 interface RigProps {
-  /** Dónde arranca: la cámara de la foto. */
-  start: View
+  /** El cuadro de la película en el que está la página, o el último si la persona ya mueve la casa. */
+  take: RefObject<Take>
+  /** Manda la película; si no, la persona, con `goal` y `lens`. */
+  playing: boolean
+  /** Tomas que se dibujan escondidas antes de mostrar la casa: así nada se traba la primera vez que aparece. */
+  rehearsal: readonly Take[]
+  /** Pascal terminó de armar la escena. */
+  built: RefObject<boolean>
   goal: RefObject<View>
   lens: RefObject<Lens>
   /** El lente de la foto, para arrancar calzado sobre ella. */
@@ -29,21 +44,72 @@ interface RigProps {
   /** Sube cada vez que algo cambia: despierta al dibujo. */
   activity: RefObject<number>
   still: boolean
+  onReady: () => void
   onSettled: () => void
 }
 
-/** Lleva la cámara hacia `goal` con suavidad y avisa cuando ya no queda nada por moverse. */
-export function Rig({ start, goal, lens, photoLens, activity, still, onSettled }: RigProps) {
+const near = (a: View, b: View) =>
+  Math.abs(a.yaw - b.yaw) < 0.004 &&
+  Math.abs(a.pitch - b.pitch) < 0.004 &&
+  Math.abs(a.distance - b.distance) < 0.03 &&
+  a.pivot.every((value, i) => Math.abs(value - (b.pivot[i] ?? 0)) < 0.03)
+
+/** Lleva la cámara por la película o hacia donde la mueve la persona, y avisa cuando ya no queda nada por moverse. */
+export function Rig(props: RigProps) {
+  const { take, playing, rehearsal, built, goal, lens, photoLens, activity, still, onReady, onSettled } =
+    props
   const camera = useThree((state) => state.camera) as unknown as Camera
-  const now = useRef<View>(start)
+  const [stage] = useState(createStage)
+  const now = useRef<View>(take.current.view)
   const tilt = useRef<number | null>(null)
+  /** La cámara ya está sobre la película: la sigue sin demora. */
+  const onTrack = useRef(true)
+  const rehearsed = useRef({ seconds: 0, frames: 0, done: false })
   const seen = useRef({ activity: -1, frames: 0, seconds: 0 })
 
+  const aim = (view: View, angle: number, fov: number) => {
+    now.current = view
+    tilt.current = angle
+    camera.position.set(...cameraPosition(view))
+    camera.lookAt(...view.pivot)
+    camera.rotateX(angle)
+    if (Math.abs(camera.fov - fov) > 1e-3) {
+      camera.fov = fov
+      camera.updateProjectionMatrix()
+    }
+  }
+
+  const film = ({ view, photo, wide, minutes, stage: pieces }: Take, exact: boolean) => {
+    const { fov, tilt: photoTilt } = photoLens.current
+    if (exact) aim(view, photo * photoTilt, widen(fov, wide))
+    stage(pieces)
+    const sky = (Math.round(minutes / SKY_STEP) * SKY_STEP) % 1440
+    if (useViewer.getState().timeOfDayMinutes !== sky) useViewer.setState({ timeOfDayMinutes: sky })
+  }
+
   useFrame((_, delta) => {
+    const practice = rehearsed.current
+    if (!practice.done) {
+      const shot = rehearsal[Math.floor(practice.frames / REHEARSAL_FRAMES)]
+      if (built.current && practice.seconds < REHEARSAL_WAIT_S) practice.seconds += delta
+      else if (built.current && shot) practice.frames += 1
+      else if (built.current) {
+        practice.done = true
+        onReady()
+      }
+      film(built.current && practice.frames > 0 && shot ? shot : { ...take.current, stage: SEATED }, true)
+      return
+    }
+
     const from = now.current
-    const to = goal.current
+    const to = playing ? take.current.view : goal.current
     const yaw = nearestYaw(from.yaw, to.yaw)
-    const step = still ? 1 : 1 - Math.exp(-SPEED * Math.min(delta, 0.1))
+    const aimed = { ...to, yaw }
+    if (!playing) onTrack.current = false
+    else if (still || near(from, aimed)) onTrack.current = true
+
+    const speed = playing ? CATCH_UP_SPEED : SPEED
+    const step = still || onTrack.current ? 1 : 1 - Math.exp(-speed * Math.min(delta, 0.1))
     const ease = (a: number, b: number) => (Math.abs(b - a) < 1e-4 ? b : a + (b - a) * step)
     const next: View = {
       ...to,
@@ -56,23 +122,15 @@ export function Rig({ start, goal, lens, photoLens, activity, still, onSettled }
       pitch: ease(from.pitch, to.pitch),
       distance: ease(from.distance, to.distance),
     }
-    now.current = next
-    tilt.current = ease(tilt.current ?? photoLens.current.tilt, lens.current.tilt)
-
-    camera.position.set(...cameraPosition(next))
-    camera.lookAt(...next.pivot)
-    camera.rotateX(tilt.current)
-    if (camera.fov !== lens.current.fov) {
-      camera.fov = lens.current.fov
-      camera.updateProjectionMatrix()
-    }
+    const wanted = playing ? take.current.photo * photoLens.current.tilt : lens.current.tilt
+    const angle = ease(tilt.current ?? wanted, wanted)
+    aim(next, angle, playing ? widen(photoLens.current.fov, take.current.wide) : lens.current.fov)
+    if (playing) film(take.current, false)
+    else stage(SEATED)
 
     const watch = seen.current
     const arrived =
-      next.yaw === yaw &&
-      next.distance === to.distance &&
-      next.pitch === to.pitch &&
-      tilt.current === lens.current.tilt
+      next.yaw === yaw && next.distance === to.distance && next.pitch === to.pitch && angle === wanted
     if (watch.activity !== activity.current || !arrived || pendingSceneBuildCount() > 0) {
       seen.current = { activity: activity.current, frames: 0, seconds: 0 }
       return

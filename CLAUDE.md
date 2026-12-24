@@ -31,6 +31,8 @@ rioplatense. Modo oscuro primero.
   de "generado con".
 - La portada dibuja con `@tekton/pascal-host/showcase` (ADR 0007), que no trae el editor: no importar desde ahí nada de
   `@pascal-app/editor` ni de `@pascal-app/nodes` a secas, o la portada baja el editor entero.
+- Lo que se mueve al bajar la portada sale de `landing/film/script.ts` y del ciclo de `landing/scrub.ts` (ADR 0008): no
+  sumar bibliotecas de animación ni otros oyentes de `scroll`.
 - Antes de cerrar un cambio: `pnpm verify` (Biome, tipos, pruebas, build y e2e).
 
 ## Lo aprendido

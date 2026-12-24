@@ -3,7 +3,7 @@ import { configureViewer } from '@pascal-app/viewer'
 import { editorWasOpened, registerNodes } from '../nodes'
 import { Showcase } from './showcase'
 
-export type { Cover, Footprint, PhotoLens, View } from './camera'
+export type { Cover, Footprint, Lens, PhotoLens, Point, Sheet, Stage, Take, View } from './camera'
 export type { ShowcaseControls, ShowcaseScene } from './showcase'
 export type ShowcaseComponent = typeof Showcase
 

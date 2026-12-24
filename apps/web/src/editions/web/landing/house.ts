@@ -42,9 +42,9 @@ export const VIEWS: readonly { name: string; view: View }[] = [
   },
 ]
 
-/** La barra de arriba y los mandos de abajo, mientras se recorre la casa. */
-export const COVER: Cover = { top: 68, bottom: 160 }
-export const COVER_PHONE: Cover = { top: 68, bottom: 256 }
+/** La barra de arriba, y el título con los mandos de abajo, mientras se recorre la casa. */
+export const COVER: Cover = { top: 68, bottom: 210 }
+export const COVER_PHONE: Cover = { top: 68, bottom: 300 }
 
 /** Hora solar, en minutos. */
 export const HOURS = { first: 300, last: 1296, step: 12 }

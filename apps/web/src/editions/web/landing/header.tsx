@@ -18,7 +18,7 @@ const link =
 export function Header() {
   const menu = useRef<HTMLDetailsElement>(null)
   return (
-    <header className="sticky top-0 z-30 border-b border-white/10 bg-tk-bg/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 border-b border-white/10 bg-tk-bg/70 backdrop-blur-xl">
       <div className={cn(WIDTH, 'flex h-[67px] items-center justify-between gap-4')}>
         <a
           href="#inicio"

@@ -37,6 +37,9 @@ export const APP_SHOT: Shot = {
   alt: 'Tekton con una casa de una planta al atardecer: galería con pérgola, pileta y el panel para construir',
 }
 
+export const STATEMENT =
+  'Lo que acabás de recorrer se diseñó con Tekton, desde el navegador, sin instalar nada. Ahora te toca con tu lote.'
+
 export const STEPS: readonly Step[] = [
   {
     title: 'Empezá por tu terreno',

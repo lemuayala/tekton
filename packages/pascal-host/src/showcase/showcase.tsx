@@ -2,7 +2,7 @@
 
 import { acquireSceneReadOnlyLease, useScene } from '@pascal-app/core'
 import { useViewer, Viewer } from '@pascal-app/viewer'
-import { type Ref, useEffect, useImperativeHandle, useRef, useState } from 'react'
+import { type Ref, type RefObject, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { borrowViewer, showRoof } from './borrow-viewer'
 import {
   type Cover,
@@ -12,6 +12,7 @@ import {
   lensOf,
   type PhotoLens,
   settle,
+  type Take,
   turn,
   type View,
   zoom,
@@ -30,18 +31,24 @@ export interface ShowcaseControls {
   turn: (amount: number) => void
   /** Menos de 1 acerca. */
   zoom: (factor: number) => void
+  /** Cambió el cuadro de la película: vuelve a dibujar. */
+  wake: () => void
 }
 
 interface ShowcaseProps {
   scene: ShowcaseScene
   house: Footprint
-  /** La cámara de la foto que se ve mientras carga, y su lente. */
-  start: View
+  /** El lente de la foto que se ve mientras carga. */
   photo: PhotoLens
+  /** El cuadro de la película en el que está la página. Cambia sin volver a pintar: avisar con `wake`. */
+  take: RefObject<Take>
+  /** Mientras corre la película la casa no se agarra; cuando termina, la mueve la persona. */
+  playing: boolean
+  rehearsal: readonly Take[]
   view: View
-  /** Lo que tapan los mandos mientras se recorre la casa; null si la casa sigue en el lugar de la foto. */
-  cover: Cover | null
-  /** Hora solar del lugar, en minutos desde la medianoche. */
+  /** Lo que tapan los mandos mientras la persona mueve la casa. */
+  cover: Cover
+  /** Hora solar del lugar, en minutos desde la medianoche, cuando ya no corre la película. */
   minutes: number
   site: { lat: number; lng: number; northRotation: number }
   /** Fuera de la pantalla no se dibuja. */
@@ -51,8 +58,6 @@ interface ShowcaseProps {
   controls?: Ref<ShowcaseControls>
   onReady: () => void
   onFail: () => void
-  /** La persona empezó a mover la casa. */
-  onGrab: () => void
 }
 
 const MAX_WAIT_MS = 25_000
@@ -64,9 +69,24 @@ const distanceBetween = ([a, b]: PointerEvent[]) =>
 
 /** Una casa terminada, dibujada en vivo por el motor de Pascal: se gira y se acerca, pero no se edita. */
 export function Showcase(props: ShowcaseProps) {
-  const { scene, house, start, photo, view, cover, minutes, site, visible, still, controls } = props
+  const {
+    scene,
+    house,
+    photo,
+    take,
+    playing,
+    rehearsal,
+    view,
+    cover,
+    minutes,
+    site,
+    visible,
+    still,
+    controls,
+  } = props
   const frame = useRef<HTMLDivElement>(null)
-  const goal = useRef<View>(start)
+  const goal = useRef<View>(view)
+  const built = useRef(false)
   const lens = useRef<Lens>({ fov: 50, tilt: 0 })
   const photoLens = useRef<Lens>({ fov: 50, tilt: 0 })
   const activity = useRef(0)
@@ -92,6 +112,10 @@ export function Showcase(props: ShowcaseProps) {
     () => ({
       turn: (amount) => moveRef.current((from) => turn(from, amount, 0, house)),
       zoom: (factor) => moveRef.current((from) => zoom(from, factor)),
+      wake: () => {
+        activity.current += 1
+        setAsleep(false)
+      },
     }),
     [house],
   )
@@ -111,31 +135,25 @@ export function Showcase(props: ShowcaseProps) {
   }, [scene])
 
   useEffect(() => {
-    if (open) useViewer.setState({ timeOfDayMinutes: minutes, daylightSite: site })
+    if (open) useViewer.setState({ daylightSite: site })
+    if (open && !playing) useViewer.setState({ timeOfDayMinutes: minutes })
     activity.current += 1
     setAsleep(false)
-  }, [open, minutes, site])
+  }, [open, playing, minutes, site])
 
-  // En pantallas angostas la foto muestra un pedazo de la casa: para recorrerla, la cámara se aleja hasta que entra.
-  const touring = cover !== null
-  const framed = (from: View): View => settle(touring ? fitWidth(from, aspect.current) : from, house)
+  // En pantallas angostas, de más lejos: si no, la casa no entra de ancho.
+  const framed = (from: View): View => settle(fitWidth(from, aspect.current), house)
   const framedRef = useRef(framed)
   framedRef.current = framed
 
+  // Cada vez que termina la película, la persona recibe la casa como quedó en el último cuadro.
   useEffect(() => {
     if (!open) return
     goal.current = framedRef.current(view)
-    showRoof(!view.roofless)
+    showRoof(playing || !view.roofless)
     activity.current += 1
     setAsleep(false)
-  }, [open, view])
-
-  // Empezar a recorrer no cambia el giro que la persona ya le dio.
-  useEffect(() => {
-    if (!touring || aspect.current >= 1) return
-    const { pitch, distance } = framedRef.current(latest.current.view)
-    goal.current = { ...goal.current, pitch, distance }
-  }, [touring])
+  }, [open, playing, view])
 
   useEffect(() => {
     const element = frame.current
@@ -146,7 +164,7 @@ export function Showcase(props: ShowcaseProps) {
       const turned = aspect.current >= 1 !== width / height >= 1
       aspect.current = width / height
       photoLens.current = lensOf(photo, width, height)
-      lens.current = cover ? lensOf(photo, width, height, cover) : photoLens.current
+      lens.current = lensOf(photo, width, height, cover)
       if (turned) goal.current = framedRef.current(latest.current.view)
       activity.current += 1
       setAsleep(false)
@@ -163,7 +181,7 @@ export function Showcase(props: ShowcaseProps) {
     const fingers = new Map<number, PointerEvent>()
 
     const down = (event: PointerEvent) => {
-      if (event.button !== 0) return
+      if (event.button !== 0 || latest.current.playing) return
       fingers.set(event.pointerId, event)
       if (event.pointerType === 'mouse') element.setPointerCapture(event.pointerId)
     }
@@ -176,7 +194,6 @@ export function Showcase(props: ShowcaseProps) {
       // Con el dedo, para arriba y para abajo se recorre la página: solo gira de costado.
       const dy = event.pointerType === 'touch' ? 0 : (event.clientY - before.clientY) / PIXELS_PER_TURN.up
       if (!dx && !dy) return
-      latest.current.onGrab()
       if (fingers.size > 1) {
         const now = distanceBetween([...fingers.values()])
         if (spread && now) moveRef.current((from) => zoom(from, spread / now))
@@ -187,9 +204,8 @@ export function Showcase(props: ShowcaseProps) {
     const up = (event: PointerEvent) => void fingers.delete(event.pointerId)
     // La rueda recorre la página. Solo acerca con Ctrl, que es lo que manda el pellizco del panel táctil.
     const wheel = (event: WheelEvent) => {
-      if (!event.ctrlKey) return
+      if (!event.ctrlKey || latest.current.playing) return
       event.preventDefault()
-      latest.current.onGrab()
       moveRef.current((from) => zoom(from, Math.exp(event.deltaY * 0.01)))
     }
 
@@ -212,30 +228,38 @@ export function Showcase(props: ShowcaseProps) {
   const showReady = (ready: boolean) => {
     if (!ready) return
     // Sin placa de video, Pascal cambia el lienzo por un cartel en inglés y también avisa que está listo.
-    if (frame.current?.querySelector('canvas')) props.onReady()
+    if (frame.current?.querySelector('canvas')) built.current = true
     else props.onFail()
   }
 
   return (
-    <div ref={frame} className="size-full cursor-grab touch-pan-y select-none active:cursor-grabbing">
+    <div
+      ref={frame}
+      className={`size-full select-none ${playing ? '' : 'cursor-grab touch-pan-y active:cursor-grabbing'}`}
+    >
       <div aria-hidden className="pointer-events-none size-full">
         {open ? (
           <Viewer
             renderContext="viewer"
             selectionManager="custom"
             renderPaused={asleep || !visible}
+            maxFps={60}
             sceneReadyKey={0}
             sceneReadyMaxWaitMs={MAX_WAIT_MS}
             onSceneReadyChange={showReady}
             onRenderError={props.onFail}
           >
             <Rig
-              start={start}
+              take={take}
+              playing={playing}
+              rehearsal={rehearsal}
+              built={built}
               goal={goal}
               lens={lens}
               photoLens={photoLens}
               activity={activity}
               still={still}
+              onReady={() => latest.current.onReady()}
               onSettled={() => setAsleep(true)}
             />
           </Viewer>

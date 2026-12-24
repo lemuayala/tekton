@@ -1,0 +1,158 @@
+/*
+ * Todo se mueve con la página: `scrub.ts` escribe números y acá se convierten en movimiento, así al subir va para atrás.
+ * `--in` va de 0 a 1 mientras algo entra; `--out`, mientras se va; `--d` es a cuántos pasos está del que se ve.
+ * Sin esos números (sin JavaScript, o si la persona pidió menos movimiento) todo queda en su lugar final.
+ */
+
+.word {
+  --k: clamp(0, calc(var(--in, 1) * (var(--n) * 0.3 + 1) - var(--i) * 0.3), 1);
+  display: inline-block;
+  opacity: var(--k);
+  transform: translateY(calc((1 - var(--k)) * 0.75em)) rotate(calc((1 - var(--k)) * 4deg));
+  transform-origin: 0 100%;
+  filter: blur(calc((1 - var(--k)) * 8px));
+}
+
+.lit {
+  opacity: clamp(0.16, calc(var(--in, 1) * (var(--n) * 0.5 + 1) - var(--i) * 0.5), 1);
+}
+
+.rise {
+  --k: clamp(0, calc(var(--in, 1) * 1.6 - var(--i, 0) * 0.15), 1);
+  opacity: var(--k);
+  transform: translateY(calc((1 - var(--k)) * 3rem));
+}
+
+/* Una pantalla acostada que se levanta. */
+.stand {
+  --k: var(--in, 1);
+  transform: perspective(1500px) translateY(calc((1 - var(--k)) * 5rem)) rotateX(calc((1 - var(--k)) * 34deg))
+    scale(calc(0.8 + var(--k) * 0.2));
+  transform-origin: 50% 100%;
+}
+
+.dawn {
+  opacity: calc(0.15 + var(--in, 1) * 0.85);
+  transform: translateY(calc((1 - var(--in, 1)) * 40%)) scale(calc(0.7 + var(--in, 1) * 0.3));
+}
+
+/* El título del comienzo se va hacia el fondo al empezar a bajar. */
+.intro {
+  opacity: calc(1 - var(--intro, 0));
+  transform: translateY(calc(var(--intro, 0) * -5rem)) scale(calc(1 - var(--intro, 0) * 0.06));
+  filter: blur(calc(var(--intro, 0) * 6px));
+}
+
+/* El reloj del recorrido: el punto da una vuelta por día, con el mediodía arriba. */
+.dial {
+  position: relative;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+  background: conic-gradient(from 270deg, #38bdf8 0 40%, #fb923c 50%, #1e1b4b 58% 92%, #fb923c 100%);
+}
+.dial::before {
+  position: absolute;
+  inset: 3px;
+  border-radius: inherit;
+  background: #0c0a09;
+  content: "";
+}
+.dial::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at 50% 4px, #fff 0 4px, transparent 4.5px);
+  transform: rotate(calc((var(--hour, 0) - 0.5) * 1turn));
+  content: "";
+}
+
+/* Los textos de la película: entran palabra por palabra y se van hacia arriba. */
+.scene {
+  opacity: calc(1 - var(--out, 0));
+  transform: translateY(calc(var(--out, 0) * -2.5rem));
+}
+.sceneText {
+  --k: clamp(0, calc(var(--in, 1) * 2 - 1), 1);
+  opacity: var(--k);
+  transform: translateY(calc((1 - var(--k)) * 1rem));
+}
+
+/* Las líneas del plano se trazan una detrás de la otra. */
+.ink {
+  --k: clamp(0, calc((var(--ink, 1) - var(--i, 0) * 0.6) / 0.4), 1);
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--k));
+  fill-opacity: calc(var(--k) * var(--k));
+}
+.label {
+  opacity: clamp(0, calc((var(--ink, 1) - 0.65) / 0.3), 1);
+}
+
+.cue {
+  animation: cue 1.8s ease-in-out infinite;
+}
+@keyframes cue {
+  50% {
+    transform: translateY(0.35rem);
+  }
+}
+
+/* Los pasos: uno por pantalla, con las capturas como hojas que se apilan hacia el fondo. */
+.track {
+  height: 460svh;
+}
+.pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  perspective: 1700px;
+}
+.step {
+  --before: clamp(0, calc(var(--d, 0) * -1), 1);
+  --after: clamp(0, var(--d, 0), 1);
+  position: absolute;
+  inset: 0;
+}
+.stepWords {
+  opacity: calc(clamp(0, 1 - (var(--before) + var(--after)) * 2.2, 1));
+  transform: translateY(calc(var(--before) * 6rem - var(--after) * 6rem));
+  filter: blur(calc((var(--before) + var(--after)) * 6px));
+}
+.stepShot {
+  transform: translate3d(0, calc(var(--before) * 105% - var(--after) * 9%), calc(var(--after) * -420px))
+    rotateX(calc(var(--before) * -42deg + var(--after) * 10deg));
+  transform-origin: 50% 0;
+  opacity: calc(1 - var(--after));
+}
+.fill {
+  transform: scaleX(var(--done, 1));
+  transform-origin: 0 50%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cue {
+    animation: none;
+  }
+  .track,
+  .pin {
+    height: auto;
+  }
+  .pin,
+  .step {
+    position: static;
+  }
+}
+
+/* En notebooks bajas, el título en un renglón: si no, el texto cae sobre la casa. */
+@media (min-width: 64rem) and (max-height: 52rem) {
+  .intro {
+    gap: 0.75rem;
+    padding-top: 5.75rem;
+  }
+  .title {
+    max-width: none;
+    font-size: 3.25rem;
+  }
+}
