@@ -397,7 +397,9 @@ export function FilmHero() {
               <div className="flex items-center gap-3">
                 <span className="flex items-center gap-2 text-sm font-medium motion-reduce:hidden">
                   <ChevronDown className={styles.cue} />
-                  Bajá <span className="max-md:hidden">para entrar</span>
+                  <span>
+                    Bajá<span className="max-md:hidden"> para entrar</span>
+                  </span>
                 </span>
                 {offered ? (
                   <Button
