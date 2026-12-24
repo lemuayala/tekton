@@ -8,6 +8,7 @@ const PORT = 3101
 const CLAUDE_PORT = 3102
 /** La edición que se publica en internet (docs/adr/0006). */
 const WEB_PORT = 3103
+const WEB_TESTS = ['web.spec.ts', 'portada.spec.ts']
 const isCI = Boolean(process.env.CI)
 
 // Playwright vuelve a leer este archivo en cada worker: la carpeta se crea una sola vez y se hereda por entorno.
@@ -58,8 +59,8 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   projects: [
-    { name: 'escritorio', testIgnore: 'web.spec.ts', use: desktop },
-    { name: 'web', testMatch: 'web.spec.ts', use: { ...desktop, baseURL: `http://localhost:${WEB_PORT}` } },
+    { name: 'escritorio', testIgnore: WEB_TESTS, use: desktop },
+    { name: 'web', testMatch: WEB_TESTS, use: { ...desktop, baseURL: `http://localhost:${WEB_PORT}` } },
   ],
   webServer: [
     {

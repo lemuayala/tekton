@@ -1,16 +1,11 @@
-import { ButtonLink, cn } from '@tekton/ui'
+import { cn } from '@tekton/ui'
 import type { ReactNode } from 'react'
-import { APP_SHOT, type Photo, QUESTIONS, REPOSITORY, type Shot, STEPS } from './content'
-import hero from './images/hero.webp'
-import heroSmall from './images/hero-1200.webp'
-import heroPhone from './images/hero-celular.webp'
-import heroPhoneSmall from './images/hero-celular-800.webp'
+import { APP_SHOT, QUESTIONS, REPOSITORY, type Shot, STEPS, srcSet, WIDTH } from './content'
+import { Header } from './header'
+import { Hero } from './hero'
 import styles from './landing.module.css'
 
-const WIDTH = 'mx-auto w-full max-w-7xl px-5 md:px-8'
 const TITLE = 'text-balance text-3xl font-semibold tracking-tight md:text-5xl'
-
-const srcSet = (photo: Photo) => photo.map(({ src, width }) => `${src} ${width}w`).join(', ')
 
 /** Portada de la edición web. `children` es el lugar donde se empieza o se retoma una casa. */
 export function Landing({ children }: { children: ReactNode }) {
@@ -19,7 +14,7 @@ export function Landing({ children }: { children: ReactNode }) {
       <Header />
       <main>
         <Hero />
-        <section aria-label="Tekton por dentro" className={cn(WIDTH, 'relative z-10 -mt-16 md:-mt-24')}>
+        <section aria-label="Tekton por dentro" className={cn(WIDTH, 'pt-10 md:pt-16')}>
           <Screenshot {...APP_SHOT} sizes="(min-width: 1280px) 1216px, (min-width: 768px) 100vw, 160vw" />
         </section>
         <Steps />
@@ -28,74 +23,6 @@ export function Landing({ children }: { children: ReactNode }) {
       </main>
       <Footer />
     </>
-  )
-}
-
-function Header() {
-  const link = 'rounded-full px-3 py-2 text-sm text-tk-text-2 hover:text-tk-text focus-visible:outline-2'
-  return (
-    <header className="absolute inset-x-0 top-0 z-20">
-      <div className={cn(WIDTH, 'flex items-center justify-between py-5')}>
-        <a href="/" className="text-lg font-semibold tracking-tight">
-          Tekton
-        </a>
-        <nav aria-label="Principal" className="flex items-center gap-1">
-          <a href="#como-funciona" className={cn(link, 'max-md:hidden')}>
-            Cómo funciona
-          </a>
-          <a href="#preguntas" className={cn(link, 'max-md:hidden')}>
-            Preguntas
-          </a>
-          <a href={REPOSITORY} className={cn(link, 'max-md:hidden')}>
-            Código
-          </a>
-          <ButtonLink href="#empezar" variant="glass">
-            Mis casas
-          </ButtonLink>
-        </nav>
-      </div>
-    </header>
-  )
-}
-
-function Hero() {
-  return (
-    <section className="relative flex h-[100svh] max-h-[1100px] min-h-[640px] flex-col overflow-hidden">
-      <picture>
-        <source media="(max-width: 767px)" srcSet={srcSet([heroPhoneSmall, heroPhone])} sizes="100vw" />
-        <img
-          src={hero.src}
-          srcSet={srcSet([heroSmall, hero])}
-          sizes="100vw"
-          width={hero.width}
-          height={hero.height}
-          fetchPriority="high"
-          alt="Una casa diseñada en Tekton al anochecer, con las luces encendidas y la pileta"
-          className="absolute inset-0 size-full object-cover object-bottom"
-        />
-      </picture>
-      <div
-        aria-hidden
-        className="absolute inset-0 bg-[linear-gradient(180deg,rgb(12_10_9/0.72)_0%,rgb(12_10_9/0.4)_36%,transparent_58%,transparent_74%,#0c0a09_100%)]"
-      />
-      <div className={cn(WIDTH, 'relative flex flex-col items-center gap-5 pt-28 text-center md:pt-32')}>
-        <h1 className="max-w-4xl text-balance text-[2.6rem] font-semibold leading-[1.04] tracking-tight md:text-7xl">
-          Diseñá tu casa en tu propio terreno
-        </h1>
-        <p className="max-w-xl text-pretty text-lg text-tk-text md:text-xl">
-          Dibujala en 3D, mirá cómo le da el sol y llevale a tu arquitecto algo que pueda abrir y corregir.
-        </p>
-        <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-          <ButtonLink href="#empezar" size="lg">
-            Empezar mi casa
-          </ButtonLink>
-          <ButtonLink href="#como-funciona" size="lg" variant="glass">
-            Ver cómo funciona
-          </ButtonLink>
-        </div>
-        <p className="text-sm text-tk-text-2">Gratis, sin cuenta y en el navegador.</p>
-      </div>
-    </section>
   )
 }
 
@@ -129,7 +56,7 @@ function Steps() {
     <section
       id="como-funciona"
       aria-labelledby="como-funciona-titulo"
-      className={cn(WIDTH, 'flex flex-col gap-20 py-24 md:gap-32 md:py-36')}
+      className={cn(WIDTH, 'flex scroll-mt-16 flex-col gap-20 py-24 md:gap-32 md:py-36')}
     >
       <h2 id="como-funciona-titulo" className={cn(TITLE, 'max-w-3xl')}>
         Del terreno vacío a una maqueta <span className="text-tk-link">que tu arquitecto entiende</span>
@@ -173,7 +100,7 @@ function Start({ children }: { children: ReactNode }) {
     <section
       id="empezar"
       aria-labelledby="empezar-titulo"
-      className="scroll-mt-4 border-y border-white/10 bg-[radial-gradient(90%_120%_at_50%_120%,rgb(194_100_60/0.55)_0%,rgb(122_62_46/0.35)_35%,transparent_75%)]"
+      className="scroll-mt-16 border-y border-white/10 bg-[radial-gradient(90%_120%_at_50%_120%,rgb(194_100_60/0.55)_0%,rgb(122_62_46/0.35)_35%,transparent_75%)]"
     >
       <div className={cn(WIDTH, 'grid items-center gap-10 py-20 md:py-28 lg:grid-cols-2 lg:gap-16')}>
         <div className="flex flex-col gap-4">
@@ -195,7 +122,7 @@ function Questions() {
     <section
       id="preguntas"
       aria-labelledby="preguntas-titulo"
-      className={cn(WIDTH, 'grid gap-10 py-24 md:py-32 lg:grid-cols-[1fr_2fr] lg:gap-14')}
+      className={cn(WIDTH, 'grid scroll-mt-16 gap-10 py-24 md:py-32 lg:grid-cols-[1fr_2fr] lg:gap-14')}
     >
       <h2 id="preguntas-titulo" className={TITLE}>
         Preguntas
