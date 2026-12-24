@@ -1,0 +1,19 @@
+name: iPhone (temporal)
+on:
+  push:
+    branches: [prueba/iphone]
+permissions:
+  contents: read
+jobs:
+  iphone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @tekton/e2e exec playwright install --with-deps webkit
+      - run: pnpm --filter @tekton/web build:web
+      - run: pnpm --filter @tekton/e2e exec playwright test -c playwright.iphone.config.ts
