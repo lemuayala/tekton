@@ -2,7 +2,8 @@
 
 import { pendingSceneBuildCount, useViewer } from '@pascal-app/viewer'
 import { useFrame, useThree } from '@react-three/fiber'
-import { type RefObject, useEffect, useRef, useState } from 'react'
+import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { isTouch } from './borrow-viewer'
 import { cameraPosition, type Lens, nearestYaw, type Take, type View, widen } from './camera'
 import { isDrawn } from './drawn'
 import { createStage } from './stage'
@@ -18,6 +19,8 @@ const SKY_STEP = 3
 /** Cuadros que se dibuja cada toma del ensayo, y cuánto se espera a que Pascal junte las paredes antes de moverlas. */
 const REHEARSAL_FRAMES = 2
 const REHEARSAL_WAIT_S = 0.6
+/** Pascal dibuja en el teléfono a un punto por píxel, que en esas pantallas se ve borroso. */
+const TOUCH_SHARPNESS = 1.5
 const SEATED = { door: 0, roof: 0, empty: 0 }
 
 /** Lo que se usa de la cámara de Three.js. */
@@ -81,6 +84,8 @@ export function Rig(props: RigProps) {
   } = props
   const camera = useThree((state) => state.camera) as unknown as Camera
   const gl = useThree((state) => state.gl) as unknown as Renderer
+  const setDpr = useThree((state) => state.setDpr)
+  const set = useThree((state) => state.set)
   const [stage] = useState(createStage)
   const now = useRef<View>(take.current.view)
   const tilt = useRef<number | null>(null)
@@ -88,6 +93,14 @@ export function Rig(props: RigProps) {
   const onTrack = useRef(true)
   const rehearsed = useRef({ seconds: 0, frames: 0, done: false, empty: false })
   const seen = useRef({ activity: -1, frames: 0, seconds: 0 })
+
+  // Pascal vuelve a pedir su nitidez cada vez que se actualiza: se fija la nuestra y se deja de atender.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: una sola vez, porque después `setDpr` ya no hace nada.
+  useLayoutEffect(() => {
+    if (!isTouch()) return
+    setDpr(Math.min(window.devicePixelRatio, TOUCH_SHARPNESS))
+    set({ setDpr: () => {} })
+  }, [])
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: una vez por placa; `onLost` siempre hace lo mismo.
   useEffect(() => {

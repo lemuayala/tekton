@@ -3,8 +3,22 @@ import { useViewer } from '@pascal-app/viewer'
 
 const NOWHERE = { getItem: () => null, setItem: () => {}, removeItem: () => {} }
 
-/** En un teléfono, sin los efectos que más memoria piden: la diferencia casi no se ve y el dibujo va más suelto. */
+export const isTouch = (): boolean => window.matchMedia('(pointer: coarse)').matches
+
+/** En un teléfono, la calidad que menos memoria pide: la diferencia casi no se ve y el dibujo va más suelto. */
 const LIGHT = { renderQuality: 'low', renderQualityChoice: 'low' } as const
+
+/**
+ * Hace que Pascal dibuje con WebGL en los teléfonos y donde no hay WebGPU, por dos motivos:
+ * - En el iPhone, dibujar seguido con WebGPU junta memoria hasta que el teléfono cierra la página (bugs.webkit.org 302711
+ *   y 303203), y desde la página no hay cómo saberlo.
+ * - Si `gpu` no está en `navigator`, Pascal dibuja la casa y después el cielo encima: se ve solo cielo. Con `gpu` vacío usa
+ *   WebGL igual, por el camino que sí la muestra.
+ */
+function preferWebGl(): () => void {
+  Object.defineProperty(navigator, 'gpu', { value: undefined, configurable: true })
+  return () => void Reflect.deleteProperty(navigator, 'gpu')
+}
 
 /**
  * El visor de Pascal es uno solo por página y recuerda sus preferencias en el navegador. La portada lo pide prestado
@@ -13,6 +27,8 @@ const LIGHT = { renderQuality: 'low', renderQualityChoice: 'low' } as const
 export function borrowViewer(): () => void {
   const before = useViewer.getState()
   const { storage } = useViewer.persist.getOptions()
+  const light = isTouch()
+  const giveWebGpuBack = light || !('gpu' in navigator) ? preferWebGl() : undefined
   useViewer.persist.setOptions({ storage: NOWHERE })
   useViewer.setState({
     projectId: null,
@@ -23,7 +39,7 @@ export function borrowViewer(): () => void {
     textures: true,
     weather: 'fair',
     skyLive: false,
-    ...(window.matchMedia('(pointer: coarse)').matches ? LIGHT : {}),
+    ...(light ? LIGHT : {}),
     showGrid: false,
     showZones: false,
     showMeasurements: false,
@@ -31,6 +47,7 @@ export function borrowViewer(): () => void {
     showScans: false,
   })
   return () => {
+    giveWebGpuBack?.()
     useViewer.setState(before)
     if (storage) useViewer.persist.setOptions({ storage })
   }

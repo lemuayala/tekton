@@ -39,6 +39,8 @@ rioplatense. Modo oscuro primero.
 
 - **El iPhone usa siempre WebKit**, aunque diga Chrome: le faltan funciones que TypeScript da por seguras
   (`requestIdleCallback`), y un error en un efecto de React tira la página entera. Lo cubre `e2e/tests/iphone.spec.ts`.
+- Donde `navigator` no tiene `gpu` (Safari viejo, Firefox), Pascal pinta el cielo encima de la casa y se ve solo cielo; lo
+  mismo con `disablePostFx`. La portada lo esquiva en `showcase/borrow-viewer.ts`; en el editor falta revisarlo.
 - **Leer el Pascal instalado** (`packages/pascal-host/node_modules/@pascal-app/*`), no el `main` de GitHub: difieren.
 - Pascal compila solo 72 de ~3.960 textos en español; el resto viaja en el `.po` como "fuzzy".
 - El catálogo de idioma se registra **antes** de montar el editor; si llega en el medio, se pierde.

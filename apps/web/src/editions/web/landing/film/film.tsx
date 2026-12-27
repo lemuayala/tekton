@@ -255,7 +255,12 @@ export function FilmHero() {
       data-libre={exploring}
       className="relative -mt-[68px] h-[100svh] bg-[#0c0a09] motion-safe:h-[1000svh] motion-safe:md:h-[1260svh]"
     >
-      <div ref={frame} className="sticky top-0 h-[100lvh] overflow-hidden motion-reduce:h-[100svh]">
+      {/* En el celular va un poco más alto: al esconder su barra, algunos navegadores (Brave) muestran más página que
+          `100lvh` y abajo quedaba una franja negra. */}
+      <div
+        ref={frame}
+        className="sticky top-0 h-[100lvh] overflow-hidden motion-safe:pointer-coarse:h-[calc(100lvh+5.5rem)] motion-reduce:h-[100svh]"
+      >
         <div className={cn('absolute inset-0 transition-opacity duration-1000', live && 'opacity-0')}>
           <Picture wide={PHOTO} tall={PHOTO_PHONE} first />
           {!live && started
