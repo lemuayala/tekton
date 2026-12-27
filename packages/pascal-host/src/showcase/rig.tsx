@@ -56,7 +56,7 @@ interface RigProps {
   still: boolean
   onReady: () => void
   /** La placa de video dejó de atender a la página, o no dibujó la casa. */
-  onLost: () => void
+  onLost: (reason: string) => void
   onSettled: () => void
 }
 
@@ -106,7 +106,7 @@ export function Rig(props: RigProps) {
   useEffect(() => {
     let mounted = true
     gl.backend?.device?.lost?.then(() => {
-      if (mounted) onLost()
+      if (mounted) onLost('se perdió la placa de video')
     })
     return () => {
       mounted = false
@@ -141,7 +141,7 @@ export function Rig(props: RigProps) {
       else if (built.current && shot) practice.frames += 1
       else if (built.current) {
         practice.done = true
-        if (practice.empty) onLost()
+        if (practice.empty) onLost('se dibujó el cielo pero no la casa')
         else onReady()
       }
       film(built.current && practice.frames > 0 && shot ? shot : { ...take.current, stage: SEATED }, true)
@@ -192,7 +192,6 @@ export function Rig(props: RigProps) {
     const practice = rehearsed.current
     if (practice.done || practice.frames < rehearsal.length * REHEARSAL_FRAMES) return
     practice.empty = !isDrawn(gl.domElement)
-    if (practice.empty) console.warn('[tekton] El navegador dibujó el cielo pero no la casa')
   }, 10)
 
   return null

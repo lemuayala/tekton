@@ -64,6 +64,10 @@ const MAX_WAIT_MS = 25_000
 /** Un arrastre de este ancho da la vuelta entera. Para arriba y para abajo es más lento: el recorrido es corto. */
 const PIXELS_PER_TURN = { across: 1500, up: 2600 }
 
+/** Deja dicho por qué se vuelve a las fotos: en un teléfono es la única pista. */
+const because = (reason: string, error?: unknown) =>
+  console.warn(`[tekton] La casa en 3D se apagó: ${reason}`, error ?? '')
+
 const distanceBetween = ([a, b]: PointerEvent[]) =>
   a && b ? Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) : 0
 
@@ -179,7 +183,10 @@ export function Showcase(props: ShowcaseProps) {
   useEffect(() => {
     const element = frame.current
     if (!element) return
-    const lost = () => latest.current.onFail()
+    const lost = () => {
+      because('el navegador le quitó la placa de video')
+      latest.current.onFail()
+    }
     element.addEventListener('webglcontextlost', lost, true)
     return () => element.removeEventListener('webglcontextlost', lost, true)
   }, [])
@@ -238,7 +245,10 @@ export function Showcase(props: ShowcaseProps) {
     if (!ready) return
     // Sin placa de video, Pascal cambia el lienzo por un cartel en inglés y también avisa que está listo.
     if (frame.current?.querySelector('canvas')) built.current = true
-    else props.onFail()
+    else {
+      because('no hay lienzo')
+      props.onFail()
+    }
   }
 
   return (
@@ -256,7 +266,10 @@ export function Showcase(props: ShowcaseProps) {
             sceneReadyKey={0}
             sceneReadyMaxWaitMs={MAX_WAIT_MS}
             onSceneReadyChange={showReady}
-            onRenderError={props.onFail}
+            onRenderError={(error: unknown) => {
+              because('falló al dibujar', error)
+              latest.current.onFail()
+            }}
           >
             <Rig
               take={take}
@@ -269,7 +282,10 @@ export function Showcase(props: ShowcaseProps) {
               activity={activity}
               still={still}
               onReady={() => latest.current.onReady()}
-              onLost={() => latest.current.onFail()}
+              onLost={(reason) => {
+                because(reason)
+                latest.current.onFail()
+              }}
               onSettled={() => setAsleep(true)}
             />
           </Viewer>
