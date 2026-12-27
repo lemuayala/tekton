@@ -6,7 +6,7 @@ import { layDown, lensOf } from '@tekton/pascal-host/showcase-camera'
 import { Button, ButtonLink, cn } from '@tekton/ui'
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { type Photo, srcSet, WIDTH } from '../content'
-import { canShow3d, loadsAlone } from '../device'
+import { canShow3d, crashedBefore, loadsAlone, noteRunning, whenIdle } from '../device'
 import { COVER, COVER_PHONE, FRONT_BEARING, GARDEN, HERO_LENS, HERO_PHONE_LENS, HOUSE, PLACE } from '../house'
 import { HouseControls } from '../house-controls'
 import { Check, ChevronDown, Cube } from '../icons'
@@ -20,6 +20,7 @@ import { Words } from '../reveal'
 import { clamp, scrub, wantsStillness } from '../scrub'
 import { SHEET } from './blueprint'
 import { PlanSheet } from './plan-sheet'
+import { Rescue } from './rescue'
 import { END, type Film, REHEARSAL, rollFilm, SCENES } from './script'
 import { STILLS } from './stills'
 
@@ -97,19 +98,27 @@ export function FilmHero() {
   useEffect(() => {
     if (!canShow3d()) return
     setOffered(true)
-    if (!loadsAlone()) return
+    if (!loadsAlone() || crashedBefore()) return
     // Después de la página: la foto, las letras y los botones van primero.
-    let idle = 0
+    let cancel = () => {}
     const later = () => {
-      idle = window.requestIdleCallback(() => void load(), { timeout: 3000 })
+      cancel = whenIdle(() => void load())
     }
     if (document.readyState === 'complete') later()
     else window.addEventListener('load', later, { once: true })
     return () => {
       window.removeEventListener('load', later)
-      if (idle) window.cancelIdleCallback(idle)
+      cancel()
     }
   }, [load])
+
+  const running = house !== null
+  useEffect(() => (running ? noteRunning() : undefined), [running])
+
+  const giveUp = useCallback(() => {
+    setHouse(null)
+    setStage('failed')
+  }, [])
 
   useEffect(() => {
     const element = section.current
@@ -266,26 +275,25 @@ export function FilmHero() {
               !exploring && 'pointer-events-none',
             )}
           >
-            <house.View
-              scene={house.scene}
-              house={HOUSE}
-              photo={isPhone() ? HERO_PHONE_LENS : HERO_LENS}
-              take={take}
-              playing={!free}
-              rehearsal={rehearsal}
-              view={view}
-              cover={isPhone() ? COVER_PHONE : COVER}
-              minutes={sunMinutes}
-              site={site}
-              visible={visible}
-              still={still}
-              controls={controls}
-              onReady={() => setStage('live')}
-              onFail={() => {
-                setHouse(null)
-                setStage('failed')
-              }}
-            />
+            <Rescue onFail={giveUp}>
+              <house.View
+                scene={house.scene}
+                house={HOUSE}
+                photo={isPhone() ? HERO_PHONE_LENS : HERO_LENS}
+                take={take}
+                playing={!free}
+                rehearsal={rehearsal}
+                view={view}
+                cover={isPhone() ? COVER_PHONE : COVER}
+                minutes={sunMinutes}
+                site={site}
+                visible={visible}
+                still={still}
+                controls={controls}
+                onReady={() => setStage('live')}
+                onFail={giveUp}
+              />
+            </Rescue>
           </div>
         ) : null}
 

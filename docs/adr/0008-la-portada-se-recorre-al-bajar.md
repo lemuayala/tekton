@@ -22,6 +22,8 @@ revés. Al final la casa queda libre para recorrerla.
   Antes de mostrarse dibuja escondido las tomas principales, para que la primera pasada no se trabe.
 - **Mientras carga, o sin 3D, pasan fotos** de los mismos momentos (`film/stills.ts`). Con menos movimiento pedido, no hay
   película: queda la foto y la casa para girarla.
+- **El 3D nunca tira la página.** Si falla, si el teléfono le quita la placa de video o si la visita anterior se cayó con el
+  3D a la vista, quedan las fotos (`film/rescue.tsx`, `device.ts`). En pantallas táctiles dibuja con la calidad liviana.
 
 ## Consecuencias
 

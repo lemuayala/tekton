@@ -34,9 +34,14 @@ jobs:
       - run: pnpm build
 
   e2e:
-    name: Punta a punta
+    name: Punta a punta (${{ matrix.parte }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # La portada dibuja la casa sin placa de video y tarda: aparte, no frena a la app.
+        parte: [escritorio, web]
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -46,11 +51,35 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @tekton/e2e exec playwright install --with-deps chromium
-      - run: pnpm e2e
+      - run: pnpm exec turbo run e2e -- --project=${{ matrix.parte }}
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright
+          name: playwright-${{ matrix.parte }}
+          path: |
+            e2e/playwright-report
+            e2e/test-results
+          retention-days: 7
+
+  iphone:
+    name: iPhone
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @tekton/e2e exec playwright install --with-deps webkit
+      - run: pnpm --filter @tekton/web build:web
+      - run: pnpm --filter @tekton/e2e exec playwright test -c playwright.iphone.config.ts
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-iphone
           path: |
             e2e/playwright-report
             e2e/test-results

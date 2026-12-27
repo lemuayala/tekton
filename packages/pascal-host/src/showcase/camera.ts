@@ -184,5 +184,9 @@ export function layDown(sheet: Sheet, view: View, lens: Lens, width: number, hei
   }
   const { corner, across, down } = sheet
   const from: Point = [corner[0] - eye[0], corner[1] - eye[1], corner[2] - eye[2]]
-  return `matrix3d(${[...column(across), ...column(down), 0, 0, 1, 0, ...column(from)].map((n) => n.toFixed(6)).join(',')})`
+  // Dividir todo por lo mismo no cambia dónde cae cada punto, y Safari solo dibuja bien si el último número es 1.
+  const origin = column(from)
+  const last = Math.abs(origin[3] ?? 1) || 1
+  const numbers = [...column(across), ...column(down), 0, 0, last, 0, ...origin].map((n) => n / last)
+  return `matrix3d(${numbers.map((n) => n.toFixed(9)).join(',')})`
 }
