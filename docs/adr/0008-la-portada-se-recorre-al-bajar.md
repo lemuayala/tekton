@@ -24,6 +24,8 @@ revés. Al final la casa queda libre para recorrerla.
   película: queda la foto y la casa para girarla.
 - **El 3D nunca tira la página.** Si falla, si el teléfono le quita la placa de video o si la visita anterior se cayó con el
   3D a la vista, quedan las fotos (`film/rescue.tsx`, `device.ts`). En pantallas táctiles dibuja con la calidad liviana.
+- **En el teléfono dibuja con WebGL**, no con WebGPU (`borrow-viewer.ts`): en el iPhone, WebGPU junta memoria hasta que se
+  cierra la página. En el resto manda lo que elija Pascal.
 
 ## Consecuencias
 

@@ -45,7 +45,8 @@ export function whenIdle(run: () => void): () => void {
   return () => window.clearTimeout(id)
 }
 
-const RUNNING = 'tekton-portada-3d'
+/** El número cambia cuando cambia la forma de dibujar: una caída de antes ya no dice nada. */
+const RUNNING = 'tekton-portada-3d-2'
 /** Pasado este tiempo se vuelve a probar: pudo ser algo del momento. */
 const TRUCE_MS = 24 * 60 * 60 * 1000
 
